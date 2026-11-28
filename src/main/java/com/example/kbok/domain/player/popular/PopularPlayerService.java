@@ -28,7 +28,7 @@ public class PopularPlayerService {
     private final PlayerViewCounter playerViewCounter;
     private final PlayerQueryRepository playerQueryRepository;
 
-    public List<PopolarPlayer> findTodayTop(){
+    public List<PopularPlayer> findTodayTop(){
         List<ViewCount> viewCounts = playerViewCounter.findTodayTop(FETCH_SIZE);
 
         Set<String> ids = viewCounts.stream()
@@ -54,7 +54,7 @@ public class PopularPlayerService {
             .map(v -> {
                 PlayerSummary p = players.get(v.kboPlayerId());
                 int rank = RankCalculator.rankOf(v.views(), allViews).rank();
-                return new PopolarPlayer(rank, v.type(), v.kboPlayerId(), p.name(), p.team(), v.views());
+                return new PopularPlayer(rank, v.type(), v.kboPlayerId(), p.name(), p.team(), v.views());
             })
             .toList();
     }

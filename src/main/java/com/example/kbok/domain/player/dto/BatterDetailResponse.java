@@ -11,5 +11,5 @@ public record BatterDetailResponse(
         Integer pa,
         boolean qualified,
         int qualifiedPa,
-        List<StatInterpretation> stat
+        List<StatInterpretation> stats
 ) {}

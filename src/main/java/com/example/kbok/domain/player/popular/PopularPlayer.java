@@ -1,6 +1,6 @@
 package com.example.kbok.domain.player.popular;
 
-public record PopolarPlayer(
+public record PopularPlayer(
     int rank,
     PlayerType type,
     String kboPlayerId,
