@@ -2,6 +2,7 @@ package com.example.kbok.domain.player.dto;
 
 import org.springframework.util.StringUtils;
 
+
 public record BatterSearchCondition(
     Integer season,
     String team,
@@ -17,5 +18,13 @@ public record BatterSearchCondition(
         if(sort == null){
             sort = BatterSort.OPS;
         }
+    }
+
+    public BatterSearchCondition withSeason(int defaultSeason){
+        if(season != null){
+            return this;
+        }
+
+        return new BatterSearchCondition(defaultSeason, this.team, this.name, this.qualified, this.sort);
     }
 }

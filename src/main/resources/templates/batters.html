@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>타자 기록 - KBOK</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+    <main class="container">
+        <a th:href="@{/}" class="home-link">KBOK</a>
+
+        <nav class="tabs">
+            <a th:href="@{/batters}" class="active">타자</a>
+            <a th:href="@{/pitchers}">투수</a>
+        </nav>
+
+        <form th:action="@{/batters}" method="get">
+            <input type="hidden" name="season" th:value="${cond.season}">
+
+            <div class="filters">
+                <input type="text" name="name" th:value="${cond.name}" placeholder="선수 이름">
+
+                <select name="team">
+                    <option value="">전체 팀</option>
+                    <option th:each="t : ${teams}"
+                            th:value="${t}" th:text="${t}"
+                            th:selected="${t == cond.team}">KIA</option>
+                </select>
+
+                <select name="sort">
+                    <option value="OPS" th:selected="${cond.sort.name() == 'OPS'}">OPS순</option>
+                    <option value="AVG" th:selected="${cond.sort.name() == 'AVG'}">타율순</option>
+                    <option value="HR" th:selected="${cond.sort.name() == 'HR'}">홈런순</option>
+                </select>
+
+                <button type="submit">적용</button>
+            </div>
+      
+
+            <p class="hint" th:if="${cond.qualified}">
+                규정타석 이상인 선수만 보여요. 이름으로 검색하면 전체 선수가 나와요.
+            </p>
+
+            <p th:if="${page.empty}" class="notice">조건에 맞는 선수가 없어요.</p>
+
+            <ol class="player-list" th:unless="${page.empty}"> 
+                <li th:each="b : ${page.content}">
+                    <a th:href="@{/batters/{id}(id=${b.kboPlayerId}, season=${cond.season})}">
+                        <span class="name" th:text="${b.name}">김도영</span>
+                        <span class="team" th:text="${b.team}">KIA</span>
+                        <span class="stat" th:text="|타율 ${#numbers.formatDecimal(b.avg, 0, 3)} · 홈런 ${b.homeRuns} · OPS ${#numbers.formatDecimal(b.ops, 0, 3)}|">타율 .312 · 홈런 38 · OPS 1.067</span>
+                    </a>
+                </li>
+            </ol>
+
+            <div class="pager" th:unless="${page.empty}">
+                <button name="page" th:value="${page.number - 1}" th:disabled="${page.first}">이전</button>
+                <span th:text="|${page.number + 1} / ${page.totalPages}|">1 / 5</span>
+                <button name="page" th:value="${page.number + 1}" th:disabled="${page.last}">다음</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

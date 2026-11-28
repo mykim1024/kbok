@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KBOK</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container">
+    <h1>KBOK</h1>
+    <p class="sub">야구 기록, 쉽게 읽기</p>
+
+    <form th:action="@{/batters}" method="get" class="search">
+        <input type="text" name="name" placeholder="선수 이름 검색">
+        <button type="submit">검색</button>
+    </form>
+
+    <section>
+        <h2>오늘 많이 본 선수</h2>
+
+        <p th:if="${popularError}" class="notice">
+            인기 선수를 불러오지 못했어요. 잠시 후 다시 시도해주세요.
+        </p>
+        <p th:if="${!popularError and #lists.isEmpty(popular)}" class="notice">
+            오늘은 아직 조회된 선수가 없어요.
+        </p>
+
+        <ol th:unless="${popularError}" class="rank-list">
+            <li th:each="p : ${popular}">
+                <a th:href="${p.type.name() == 'BATTER'}
+                        ? @{/batters/{id}(id=${p.kboPlayerId}, season=${season})}
+                        : @{/pitchers/{id}(id=${p.kboPlayerId}, season=${season})}">
+                    <span class="rank" th:text="${p.rank}">1</span>
+                    <span class="name" th:text="${p.name}">김도영</span>
+                    <span class="team" th:text="${p.team}">KIA</span>
+                    <span class="views" th:text="|${p.views}회|">12회</span>
+                </a>
+            </li>
+        </ol>
+    </section>
+</main>
+</body>
+</html>
