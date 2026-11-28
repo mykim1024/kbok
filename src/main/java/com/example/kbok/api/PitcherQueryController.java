@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/pitcher")
+@RequestMapping("/api/pitchers")
 public class PitcherQueryController {
     
     private final PitcherQueryService pitcherQueryService;
