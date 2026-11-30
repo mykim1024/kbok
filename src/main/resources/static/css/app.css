@@ -18,14 +18,40 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .tabs { display: flex; margin: 12px 0; border-bottom: 1px solid #ddd; }
 .tabs a { flex: 1; padding: 10px; text-align: center; color: #777; text-decoration: none; }
 .tabs a.active { color: #1a3a6b; font-weight: 700; border-bottom: 2px solid #1a3a6b; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters input, .filters select { flex: 1 1 40%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; background: #fff; }
-.filters button { padding: 10px 14px; border: 0; border-radius: 8px; background: #1a3a6b; color: #fff; font-size: 16px; }
+.filters { display: flex; flex-direction: column; gap: 8px; }
+.search-row { display: flex; gap: 6px; }
+.search-row input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; background: #fff; }
+.search-row button { padding: 0 14px; border: 0; border-radius: 10px; background: #1a3a6b; color: #fff; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips select {
+    appearance: none; -webkit-appearance: none;
+    padding: 4px 24px 4px 10px; border: 1px solid #ddd; border-radius: 999px; font-size: 14px; color: #333;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center / 9px;
+}
 .hint { margin: 8px 0 0; font-size: 13px; color: #777; }
-.player-list { list-style: none; margin: 12px 0 0; padding: 0; background: #fff; border-radius: 8px; }
-.player-list li + li { border-top: 1px solid #eee; }
-.player-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px; color: inherit; text-decoration: none; }
-.player-list .stat { width: 100%; color: #555; font-size: 14px; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
 .pager button { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 14px; }
 .pager button:disabled { color: #bbb; }
+.list-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.list-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stat-table { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-top: 12px; background: #fff; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.stat-table .thead { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px 0 #e6e6e6; }
+.pager { margin: 12px 0 0; }
+.stat-table .tr { display: grid; align-items: center; border-top: 1px solid #f0f0f0; color: inherit; text-decoration: none; }
+.stat-table.batter .tr { grid-template-columns: minmax(0, 1fr) 44px 52px 44px 56px; }
+.stat-table.pitcher .tr { grid-template-columns: minmax(0, 1fr) 58px 36px 36px 42px 34px 28px 36px; }
+.stat-table .tr > div { padding: 10px 2px; text-align: right; white-space: nowrap; }
+.stat-table .tr > div:last-child { padding-right: 10px; }
+.stat-table .tr > .who { padding-left: 10px; text-align: left; min-width: 0; }
+.stat-table.batter .tr > div { font-size: 15px; }
+.stat-table.pitcher .tr > div { font-size: 13px; }
+.stat-table .tr.th { border-top: 0; }
+.stat-table .tr.th > div { padding-top: 8px; padding-bottom: 8px; font-size: 11px; color: #666; }
+.stat-table .tr.avg { background: #f4f6fa; color: #555; }
+.stat-table .tr.avg > .who { font-size: 12px; font-weight: 700; }
+.stat-table .who .name { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.stat-table .who .team { display: block; font-size: 11px; color: #666; }
+.stat-table .on { font-weight: 800; }                    /* 기존 줄을 이걸로 교체 */
+.stat-table .tr.th .on { color: #1a3a6b; }
+.good { color: #1a5fb4; }
+.bad { color: #b45309; }

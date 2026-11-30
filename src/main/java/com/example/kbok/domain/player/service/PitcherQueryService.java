@@ -96,4 +96,8 @@ public class PitcherQueryService {
         return rows.stream().map(getter).toList();
     }
 
+    public LeaguePitchingTotals findLeaguePitchingTotals(Integer season){
+        return pitcherStatQueryRepository.findLeagueTotals(season);
+    }
+
 }

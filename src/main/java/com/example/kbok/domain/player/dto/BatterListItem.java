@@ -9,5 +9,6 @@ public record BatterListItem (
     Integer pa,
     Integer homeRuns,
     BigDecimal avg,
-    BigDecimal ops
+    BigDecimal ops,
+    boolean qualified
 ) {}

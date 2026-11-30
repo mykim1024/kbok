@@ -4,6 +4,7 @@ import static com.example.kbok.domain.player.entity.QBatterStat.batterStat;
 import static com.example.kbok.domain.player.entity.QPlayer.player;
 import static com.example.kbok.domain.team.entity.QTeam.team;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -44,7 +45,8 @@ public class BatterStatQueryRepository {
                 batterStat.pa,
                 batterStat.homeRuns,
                 batterStat.avg,
-                batterStat.ops
+                batterStat.ops,
+                isQualified()
             ))
             .from(batterStat)
             .join(batterStat.player, player)
@@ -55,11 +57,7 @@ public class BatterStatQueryRepository {
                 nameContains(cond.name()),
                 qualifiedOnly(cond.qualified())
             )
-            .orderBy(
-                qualifiedFirst(),
-                sortOrder(cond.sort()),
-                batterStat.id.asc()
-            )
+            .orderBy(orders(cond.sort()))
             .offset(pageable.getOffset())
             .limit(pageable.getPageSize())
             .fetch();
@@ -90,7 +88,7 @@ public class BatterStatQueryRepository {
     }
 
     private BooleanExpression qualifiedOnly(Boolean qualified){
-        return Boolean.TRUE.equals(qualified) ? batterStat.pa.goe(BattingStandard.QUALIFIED_PA) : null;
+        return Boolean.TRUE.equals(qualified) ? isQualified() : null;
     }
 
     private OrderSpecifier<?> sortOrder(BatterSort sort){
@@ -103,7 +101,7 @@ public class BatterStatQueryRepository {
 
     private OrderSpecifier<Integer> qualifiedFirst(){
         NumberExpression<Integer> rank = new CaseBuilder()
-            .when(batterStat.pa.goe(BattingStandard.QUALIFIED_PA)).then(0)
+            .when(isQualified()).then(0)
             .otherwise(1);
 
         return rank.asc();
@@ -149,4 +147,18 @@ public class BatterStatQueryRepository {
             )
             .fetchOne();
     }
+
+    private BooleanExpression isQualified() {
+        return batterStat.pa.goe(BattingStandard.QUALIFIED_PA);
+    }
+
+    private OrderSpecifier<?>[] orders(BatterSort sort) {
+    List<OrderSpecifier<?>> orders = new ArrayList<>();
+    if (sort.isRateStat()) {
+        orders.add(qualifiedFirst());
+    }
+    orders.add(sortOrder(sort));
+    orders.add(batterStat.id.asc());
+    return orders.toArray(OrderSpecifier[]::new);
+}
 }

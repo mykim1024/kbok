@@ -14,7 +14,6 @@ import com.example.kbok.domain.team.repository.TeamRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @Controller
@@ -31,6 +30,7 @@ public class BatterViewController {
         model.addAttribute("cond", searchCond);
         model.addAttribute("page", batterQueryService.search(searchCond, pageable));
         model.addAttribute("teams", teamNames());
+        model.addAttribute("league", batterQueryService.findLeagueTotals(searchCond.season()));
 
         return "batters";
     }

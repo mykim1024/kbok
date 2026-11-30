@@ -15,5 +15,6 @@ public record PitcherListItem(
     Integer holds,
     Integer so,
     BigDecimal era,
-    BigDecimal whip
+    BigDecimal whip,
+    boolean qualified
 ) {}

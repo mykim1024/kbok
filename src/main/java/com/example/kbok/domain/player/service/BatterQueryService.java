@@ -89,4 +89,8 @@ public class BatterQueryService {
     private boolean isPositive(Integer value) {
         return value != null && value > 0;
     }
+
+    public LeagueBattingTotals findLeagueTotals(Integer season){
+        return batterStatQueryRepository.findLeagueTotals(season);
+    }
 }

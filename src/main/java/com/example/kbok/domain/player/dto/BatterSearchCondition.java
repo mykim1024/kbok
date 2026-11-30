@@ -12,7 +12,7 @@ public record BatterSearchCondition(
 ) {
     public BatterSearchCondition{
         if(qualified == null){
-            qualified = !StringUtils.hasText(name);
+            qualified = false;
         }
 
         if(sort == null){
