@@ -20,6 +20,7 @@ import com.example.kbok.domain.player.dto.PitcherRole;
 import com.example.kbok.domain.player.dto.PitcherSearchCondition;
 import com.example.kbok.domain.player.dto.PitcherStatValues;
 import com.example.kbok.domain.player.dto.StatInterpretation;
+import com.example.kbok.domain.player.dto.StatKey;
 import com.example.kbok.domain.player.ranking.LeaguePitchingTotals;
 import com.example.kbok.domain.player.ranking.PitchingStandard;
 import com.example.kbok.domain.player.ranking.Rank;
@@ -43,31 +44,34 @@ public class PitcherQueryService {
     //상세 조회
     @Cacheable(cacheNames = CacheConfig.PITCHER_DETAIL, key = "#kboPlayerId + ':' + #season")
     public PitcherDetailResponse findDetail(String kboPlayerId, Integer season){
+        //타켓 상세조회
         PitcherDetailRow row = pitcherStatQueryRepository.findDetail(kboPlayerId, season);
         if(row == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 시즌 기록이 없습니다.");
         }
 
         PitcherStatValues target = row.values();
-        List<PitcherStatValues> all = pitcherStatQueryRepository.findStatValues(season);
+        List<PitcherStatValues> all = pitcherStatQueryRepository.findStatValues(season); // 시즌 모든 선수 조회
+        // 규정이닝 선수 필터
         List<PitcherStatValues> qualifiedPitchers = all.stream()
             .filter(PitcherStatValues::qualified)
             .toList();
+        // 시즌 평균 조회
         LeaguePitchingTotals league = pitcherStatQueryRepository.findLeagueTotals(season);
-        boolean qualified = target.qualified();
+        boolean qualified = target.qualified(); // 규정이닝 확인
 
         List<StatInterpretation> stats = List.of(
-            interpret("평균자책점", target.era(), valuesOf(qualifiedPitchers, PitcherStatValues::era),
+            interpret(StatKey.ERA, "평균자책점", target.era(), valuesOf(qualifiedPitchers, PitcherStatValues::era),
                     RankDirection.LOWER_IS_BETTER, qualified, league.era()),
-            interpret("WHIP", target.whip(), valuesOf(qualifiedPitchers, PitcherStatValues::whip),
+            interpret(StatKey.WHIP, "WHIP", target.whip(), valuesOf(qualifiedPitchers, PitcherStatValues::whip),
                     RankDirection.LOWER_IS_BETTER, qualified, league.whip()),
-            interpret("승", target.wins(), valuesOf(all, PitcherStatValues::wins),
+            interpret(StatKey.WINS, "승", target.wins(), valuesOf(all, PitcherStatValues::wins),
                     RankDirection.HIGHER_IS_BETTER, isPositive(target.wins()), null),
-            interpret("탈삼진", target.so(), valuesOf(all, PitcherStatValues::so),
+            interpret(StatKey.SO, "탈삼진", target.so(), valuesOf(all, PitcherStatValues::so),
                     RankDirection.HIGHER_IS_BETTER, isPositive(target.so()), null),
-            interpret("세이브", target.saves(), valuesOf(all, PitcherStatValues::saves),
+            interpret(StatKey.SAVES, "세이브", target.saves(), valuesOf(all, PitcherStatValues::saves),
                     RankDirection.HIGHER_IS_BETTER, isPositive(target.saves()), null),
-            interpret("홀드", target.holds(), valuesOf(all, PitcherStatValues::holds),
+            interpret(StatKey.HOLDS, "홀드", target.holds(), valuesOf(all, PitcherStatValues::holds),
                     RankDirection.HIGHER_IS_BETTER, isPositive(target.holds()), null)
         );
 
@@ -79,13 +83,13 @@ public class PitcherQueryService {
     }
     
     private <T extends Number & Comparable<T>> StatInterpretation interpret(
-        String label, T value, List<T> comparisons,
+        StatKey key, String label, T value, List<T> comparisons,
         RankDirection direction, boolean rankable, BigDecimal leagueAverage) {
         if (!rankable || value == null) {
-            return new StatInterpretation(label, value, null, null, null, leagueAverage);
+            return new StatInterpretation(key, label, value, null, null, null, leagueAverage);
         }
         Rank rank = RankCalculator.rankOf(value, comparisons, direction);
-        return new StatInterpretation(label, value, rank.rank(), rank.total(), rank.topPercent(), leagueAverage);
+        return new StatInterpretation(key, label, value, rank.rank(), rank.total(), rank.topPercent(), leagueAverage);
     }
 
     private boolean isPositive(Integer value) {
@@ -94,6 +98,11 @@ public class PitcherQueryService {
 
     private <T> List<T> valuesOf(List<PitcherStatValues> rows, Function<PitcherStatValues, T> getter) {
         return rows.stream().map(getter).toList();
+    }
+
+    // 시즌 리그 평균 조회
+    public LeaguePitchingTotals findLeaguePitchingTotals(Integer season){
+        return pitcherStatQueryRepository.findLeagueTotals(season);
     }
 
 }

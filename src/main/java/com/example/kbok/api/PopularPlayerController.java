@@ -3,7 +3,7 @@ package com.example.kbok.api;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.kbok.domain.player.popular.PopolarPlayer;
+import com.example.kbok.domain.player.popular.PopularPlayer;
 import com.example.kbok.domain.player.popular.PopularPlayerService;
 
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class PopularPlayerController {
     private final PopularPlayerService popularPlayerService;
 
     @GetMapping("/popular")
-    public List<PopolarPlayer> findTodayTop() {
+    public List<PopularPlayer> findTodayTop() {
         return popularPlayerService.findTodayTop();
     }
     

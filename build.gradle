@@ -54,6 +54,12 @@ dependencies {
 
 	//cache
 	implementation 'org.springframework.boot:spring-boot-starter-cache'
+
+	//thymeleaf
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	//자동 재시작
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 }
 
 tasks.named('test') {

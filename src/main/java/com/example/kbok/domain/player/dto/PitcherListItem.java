@@ -7,13 +7,14 @@ public record PitcherListItem(
     String name,
     String team,
     Integer games,
-    Integer ganesStarted,
-    String inningPitched,
+    Integer gamesStarted,
+    String inningsPitched,
     Integer wins,
     Integer losses,
     Integer saves,
     Integer holds,
     Integer so,
     BigDecimal era,
-    BigDecimal whip
+    BigDecimal whip,
+    boolean qualified
 ) {}

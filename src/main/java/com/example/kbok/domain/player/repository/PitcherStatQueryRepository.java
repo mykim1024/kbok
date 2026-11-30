@@ -42,7 +42,8 @@ public class PitcherStatQueryRepository {
                 player.kboPlayerId, player.name, team.name,
                 pitcherStat.games, pitcherStat.gamesStarted, pitcherStat.inningsPitched,
                 pitcherStat.wins, pitcherStat.losses, pitcherStat.saves, pitcherStat.holds,
-                pitcherStat.so, pitcherStat.era, pitcherStat.whip))
+                pitcherStat.so, pitcherStat.era, pitcherStat.whip,
+                isQualified()))
             .from(pitcherStat)
             .join(pitcherStat.player, player)
             .join(pitcherStat.team, team)
@@ -92,7 +93,7 @@ public class PitcherStatQueryRepository {
     }
 
     private BooleanExpression qualifiedOnly(Boolean qualified){
-        return Boolean.TRUE.equals(qualified) ? pitcherStat.inningsOuts.goe(PitchingStandard.QUALIFIED_OUTS) : null;
+        return Boolean.TRUE.equals(qualified) ? isQualified() : null;
     }
 
     private OrderSpecifier<?>[] orders(PitcherSort sort){
@@ -107,7 +108,7 @@ public class PitcherStatQueryRepository {
 
     private OrderSpecifier<Integer> qualifiedFirst(){
         return new CaseBuilder()
-            .when(pitcherStat.inningsOuts.goe(PitchingStandard.QUALIFIED_OUTS)).then(0)
+            .when(isQualified()).then(0)
             .otherwise(1)
             .asc();
     }
@@ -160,5 +161,9 @@ public class PitcherStatQueryRepository {
                 pitcherStat.season.eq(season)
             )
             .fetchOne();
+    }
+
+    private BooleanExpression isQualified(){
+        return pitcherStat.inningsOuts.goe(PitchingStandard.QUALIFIED_OUTS);
     }
 }

@@ -4,6 +4,7 @@ import static com.example.kbok.domain.player.entity.QBatterStat.batterStat;
 import static com.example.kbok.domain.player.entity.QPlayer.player;
 import static com.example.kbok.domain.team.entity.QTeam.team;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -35,6 +36,7 @@ public class BatterStatQueryRepository {
     
     private final JPAQueryFactory queryFactory;
 
+    //목록조회
     public Page<BatterListItem> search(BatterSearchCondition cond, Pageable pageable){
         List<BatterListItem> content = queryFactory
             .select(Projections.constructor(BatterListItem.class,
@@ -44,7 +46,8 @@ public class BatterStatQueryRepository {
                 batterStat.pa,
                 batterStat.homeRuns,
                 batterStat.avg,
-                batterStat.ops
+                batterStat.ops,
+                isQualified()
             ))
             .from(batterStat)
             .join(batterStat.player, player)
@@ -55,11 +58,7 @@ public class BatterStatQueryRepository {
                 nameContains(cond.name()),
                 qualifiedOnly(cond.qualified())
             )
-            .orderBy(
-                qualifiedFirst(),
-                sortOrder(cond.sort()),
-                batterStat.id.asc()
-            )
+            .orderBy(orders(cond.sort()))
             .offset(pageable.getOffset())
             .limit(pageable.getPageSize())
             .fetch();
@@ -79,20 +78,22 @@ public class BatterStatQueryRepository {
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }
 
-    //규정 타석: 144경기 * 3.1 = 446.4 s
-
+    //팀 검색 
     private BooleanExpression teamEq(String teamName){
         return StringUtils.hasText(teamName) ? team.name.eq(teamName) : null;
     }
 
+    //이름 검색
     private BooleanExpression nameContains(String name){
         return StringUtils.hasText(name) ? player.name.contains(name) : null;
     }
 
+    //규정타석 확인
     private BooleanExpression qualifiedOnly(Boolean qualified){
-        return Boolean.TRUE.equals(qualified) ? batterStat.pa.goe(BattingStandard.QUALIFIED_PA) : null;
+        return Boolean.TRUE.equals(qualified) ? isQualified() : null;
     }
 
+    //정렬
     private OrderSpecifier<?> sortOrder(BatterSort sort){
         return switch (sort) {
             case OPS -> batterStat.ops.desc().nullsLast();
@@ -101,14 +102,16 @@ public class BatterStatQueryRepository {
         };
     }
 
+    //규정 선수를 위로 올리는 정렬
     private OrderSpecifier<Integer> qualifiedFirst(){
         NumberExpression<Integer> rank = new CaseBuilder()
-            .when(batterStat.pa.goe(BattingStandard.QUALIFIED_PA)).then(0)
-            .otherwise(1);
+            .when(isQualified()).then(0) // 규정타석이면 0
+            .otherwise(1); // 규적타석이 아니면 1
 
         return rank.asc();
     }
 
+    //시즌 조회
     public List<BatterStatValues> findSeasonValues(Integer season) {
         return queryFactory
                 .select(Projections.constructor(BatterStatValues.class,
@@ -120,6 +123,7 @@ public class BatterStatQueryRepository {
                 .fetch();
     }
 
+    //리그 평균 조회
     public LeagueBattingTotals findLeagueTotals(Integer season){
         return queryFactory
             .select(Projections.constructor(LeagueBattingTotals.class, 
@@ -134,6 +138,7 @@ public class BatterStatQueryRepository {
             .fetchOne();
     }
 
+    //상세조회
     public BatterDetailRow findDetail(String kboPlayerId, Integer season){
         return queryFactory
             .select(Projections.constructor(BatterDetailRow.class,
@@ -148,5 +153,21 @@ public class BatterStatQueryRepository {
                 batterStat.season.eq(season)
             )
             .fetchOne();
+    }
+
+    //규정타석 확인
+    private BooleanExpression isQualified() {
+        return batterStat.pa.goe(BattingStandard.QUALIFIED_PA);
+    }
+
+    //최종정렬
+    private OrderSpecifier<?>[] orders(BatterSort sort) {
+        List<OrderSpecifier<?>> orders = new ArrayList<>();
+        if (sort.isRateStat()) {
+            orders.add(qualifiedFirst());
+        }
+        orders.add(sortOrder(sort));
+        orders.add(batterStat.id.asc());
+        return orders.toArray(OrderSpecifier[]::new);
     }
 }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section class="cards" th:fragment="cards(cards)">
+    <article class="card" th:each="c : ${cards}">
+        <div class="card-head">
+            <div>
+                <span class="card-title" th:text="${c.title}">타율</span>
+                <span class="card-en" th:text="${c.english}">AVG</span>
+            </div>
+            <span class="card-value" th:classappend="${c.tone}" th:text="${c.value}">.308</span>
+        </div>
+        <p class="card-meaning" th:text="${c.meaning}">타석에서 안타를 친 비율이에요.</p>
+        <div class="card-body">
+            <p th:if="${c.compare}" th:text="|▸ ${c.compare}|">▸ 리그 평균보다 높아요.</p>
+            <p class="card-rank" th:text="|▸ ${c.rank}|">▸ 규정타석 타자 52명 중 14위</p>
+            <div class="bar" th:if="${c.bar}">
+                <div class="bar-fill" th:style="|width: ${c.bar}%|"></div>
+            </div>
+        </div>
+    </article>
+</section>
+</body>
+</html>

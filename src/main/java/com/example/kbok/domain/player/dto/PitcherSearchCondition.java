@@ -1,6 +1,5 @@
 package com.example.kbok.domain.player.dto;
 
-import org.springframework.util.StringUtils;
 
 public record PitcherSearchCondition(
     Integer season,
@@ -16,9 +15,15 @@ public record PitcherSearchCondition(
         }
 
         if(qualified == null){
-            qualified = sort.isRateStat()
-                && role != PitcherRole.RELIEVER
-                && !StringUtils.hasText(name);
+            qualified = false;
         }
+    }
+
+    public PitcherSearchCondition withSeason(int defaultSeason){
+        if(season != null){
+            return this;
+        }
+
+        return new PitcherSearchCondition(defaultSeason, this.team, this.name, this.role, this.qualified, this.sort);
     }
 }
