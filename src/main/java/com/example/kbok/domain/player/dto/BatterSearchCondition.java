@@ -1,7 +1,5 @@
 package com.example.kbok.domain.player.dto;
 
-import org.springframework.util.StringUtils;
-
 
 public record BatterSearchCondition(
     Integer season,
