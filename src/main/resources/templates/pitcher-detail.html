@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="|${p.name} - KBOK|">투수 상세 - KBOK</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container">
+    <a th:href="@{/pitchers}" class="back-link">← 투수 목록</a>
+
+    <header class="detail-head">
+        <h1><span th:text="${p.name}">곽빈</span><small th:text="${p.team}">두산</small></h1>
+        <p class="detail-sub"
+           th:text="|${p.season} 시즌 · ${p.games}경기 (선발 ${p.gamesStarted}) · ${p.inningsPitched}이닝|">
+            2026 시즌 · 30경기 (선발 30) · 161이닝</p>
+    </header>
+
+    <p class="notice-warn" th:if="${notice}" th:text="${notice}">규정이닝 안내</p>
+
+    <section th:replace="~{fragments/cards :: cards(${cards})}"></section>
+</main>
+</body>
+</html>

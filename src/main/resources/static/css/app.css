@@ -55,3 +55,21 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .stat-table .tr.th .on { color: #1a3a6b; }
 .good { color: #1a5fb4; }
 .bad { color: #b45309; }
+.back-link { font-size: 14px; color: #1a3a6b; text-decoration: none; }
+.detail-head { margin: 12px 0; }
+.detail-head h1 { margin: 0; font-size: 26px; }
+.detail-head small { margin-left: 8px; font-size: 15px; font-weight: 400; color: #555; }
+.detail-sub { margin: 4px 0 0; font-size: 13px; color: #555; }
+.notice-warn { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: #fff6e8; color: #6b4a12; font-size: 13px; line-height: 1.5; }
+.cards { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
+.card { background: #fff; border-radius: 12px; padding: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card-title { font-size: 17px; font-weight: 800; }
+.card-en { margin-left: 4px; font-size: 12px; color: #666; }
+.card-value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.card-meaning { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #444; }
+.card-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; font-size: 14px; line-height: 1.5; }
+.card-body p { margin: 0 0 6px; }
+.card-rank { color: #333; }
+.bar { height: 8px; border-radius: 4px; background: #e9edf3; overflow: hidden; }
+.bar-fill { height: 100%; background: #1a5fb4; }

@@ -31,7 +31,7 @@ public record StatCard(
             guid.meaning(),
             compareText(s.key(), value, avg, comparable),
             rankText(s, type),
-            ranked ? Math.max(100 - s.topPercent(), 2) : null
+            ranked ? barWidth(s.rank(), s.total()) : null
         );
     }
 
@@ -95,6 +95,12 @@ public record StatCard(
 
     private static BigDecimal toDecimal(Number n) {
         return n == null ? null : new BigDecimal(n.toString());
+    }
+
+    private static int barWidth(int rank, int total) {
+        if (total <= 1) return 100;
+        int beaten = total - rank;
+        return Math.max(beaten * 100 / (total - 1), 2);
     }
 }
 
