@@ -19,6 +19,7 @@ import com.example.kbok.domain.player.dto.BatterListItem;
 import com.example.kbok.domain.player.dto.BatterSearchCondition;
 import com.example.kbok.domain.player.dto.BatterStatValues;
 import com.example.kbok.domain.player.dto.StatInterpretation;
+import com.example.kbok.domain.player.dto.StatKey;
 import com.example.kbok.domain.player.ranking.BattingStandard;
 import com.example.kbok.domain.player.ranking.LeagueBattingTotals;
 import com.example.kbok.domain.player.ranking.Rank;
@@ -42,29 +43,33 @@ public class BatterQueryService {
     //상세조회
     @Cacheable(cacheNames = CacheConfig.BATTER_DETAIL, key = "#kboPlayerId + ':' + #season")
     public BatterDetailResponse findDetail(String kboPlayerId, Integer season) {
+        //상세조회
         BatterDetailRow row = batterStatQueryRepository.findDetail(kboPlayerId, season);
         if (row == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "해당 시즌 기록이 없습니다");
         }
 
         BatterStatValues target = row.values();
-        List<BatterStatValues> all = batterStatQueryRepository.findSeasonValues(season);
+        List<BatterStatValues> all = batterStatQueryRepository.findSeasonValues(season); //전체 선수 시즌기록
+        //규정타석 선수만 필터(순위 비교용))
         List<BatterStatValues> qualifiedBatters = all.stream()
                 .filter(BatterStatValues::qualified)
                 .toList();
+        // 리그 평균 (규정타석 선수들)
         LeagueBattingTotals league = batterStatQueryRepository.findLeagueTotals(season);
-        boolean qualified = target.qualified();
+        boolean qualified = target.qualified(); // 타켓선수의 규정타석 확인
 
+        //타겟선수의 스탯 정리
         List<StatInterpretation> stats = List.of(
-                interpret("타율", target.avg(), valuesOf(qualifiedBatters, BatterStatValues::avg),
+                interpret(StatKey.AVG, "타율", target.avg(), valuesOf(qualifiedBatters, BatterStatValues::avg),
                         qualified, league.avg()),
-                interpret("출루율", target.obp(), valuesOf(qualifiedBatters, BatterStatValues::obp),
+                interpret(StatKey.OBP, "출루율", target.obp(), valuesOf(qualifiedBatters, BatterStatValues::obp),
                         qualified, league.obp()),
-                interpret("장타율", target.slg(), valuesOf(qualifiedBatters, BatterStatValues::slg),
+                interpret(StatKey.SLG, "장타율", target.slg(), valuesOf(qualifiedBatters, BatterStatValues::slg),
                         qualified, league.slg()),
-                interpret("OPS", target.ops(), valuesOf(qualifiedBatters, BatterStatValues::ops),
+                interpret(StatKey.OPS, "OPS", target.ops(), valuesOf(qualifiedBatters, BatterStatValues::ops),
                         qualified, league.ops()),
-                interpret("홈런", target.homeRuns(), valuesOf(all, BatterStatValues::homeRuns),
+                interpret(StatKey.HR, "홈런", target.homeRuns(), valuesOf(all, BatterStatValues::homeRuns),
                         isPositive(target.homeRuns()), null)
         );
 
@@ -78,18 +83,20 @@ public class BatterQueryService {
     }
 
     private <T extends Number & Comparable<T>> StatInterpretation interpret(
-        String label, T value, List<T> comparisons, boolean rankable, BigDecimal leagueAverage) {
+        StatKey key, String label, T value, List<T> comparisons, boolean rankable, BigDecimal leagueAverage) {
         if (!rankable || value == null) {
-            return new StatInterpretation(label, value, null, null, null, leagueAverage);
+            return new StatInterpretation(key, label, value, null, null, null, leagueAverage);
         }
+        //순위 확인
         Rank rank = RankCalculator.rankOf(value, comparisons);
-        return new StatInterpretation(label, value, rank.rank(), rank.total(), rank.topPercent(), leagueAverage);
+        return new StatInterpretation(key, label, value, rank.rank(), rank.total(), rank.topPercent(), leagueAverage);
     }
 
     private boolean isPositive(Integer value) {
         return value != null && value > 0;
     }
 
+    //리그 평균 조회
     public LeagueBattingTotals findLeagueTotals(Integer season){
         return batterStatQueryRepository.findLeagueTotals(season);
     }
