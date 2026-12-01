@@ -3,6 +3,7 @@
 <body>
 <section class="cards" th:fragment="cards(cards)">
     <article class="card" th:each="c : ${cards}">
+        <!-- 1줄: 이름 + 값 -->
         <div class="card-head">
             <div>
                 <span class="card-title" th:text="${c.title}">타율</span>
@@ -10,13 +11,26 @@
             </div>
             <span class="card-value" th:classappend="${c.tone}" th:text="${c.value}">.308</span>
         </div>
+
+        <!-- 2줄: 뜻 -->
         <p class="card-meaning" th:text="${c.meaning}">타석에서 안타를 친 비율이에요.</p>
-        <div class="card-body">
-            <p th:if="${c.compare}" th:text="|▸ ${c.compare}|">▸ 리그 평균보다 높아요.</p>
-            <p class="card-rank" th:text="|▸ ${c.rank}|">▸ 규정타석 타자 52명 중 14위</p>
-            <div class="bar" th:if="${c.bar}">
-                <div class="bar-fill" th:style="|width: ${c.bar}%|"></div>
-            </div>
+
+        <!-- 3줄: 리그 평균 비교 (말풍선) -->
+        <p class="bubble" th:if="${c.compare}" th:text="${c.compare}">리그 평균보다 높아요.</p>
+
+        <!-- 4줄: 순위 (배지 + 설명) -->
+        <p class="rank-line" th:if="${c.rankNo}">
+            <span class="rank-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>
+                <span th:text="|${c.rankNo}위|">14위</span>
+            </span>
+            <span th:text="${c.rank}">규정타석 타자 52명 중 상위 27%</span>
+        </p>
+        <p class="rank-none" th:unless="${c.rankNo}" th:text="${c.rank}">규정타석을 채우지 못해서 순위는 매기지 않아요.</p>
+
+        <!-- 5줄: 전광판 불 10칸. bar(2~100)를 10칸으로 나눠서 켬 -->
+        <div class="lights" th:if="${c.bar}">
+            <i th:each="n : ${#numbers.sequence(1, 10)}" th:classappend="${n * 10 - 9 <= c.bar} ? 'on'"></i>
         </div>
     </article>
 </section>

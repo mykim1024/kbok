@@ -1,75 +1,201 @@
+/* =========================================================
+   KBOK — 타이거즈 컬러 스코어보드 테마
+   색은 여기 변수만 바꾸면 전체가 바뀜
+   ========================================================= */
+:root {
+    --ink: #1A1A1A;        /* 헤더·표 머리줄 검정 */
+    --ink-2: #2A2A2A;      /* 헤더 안 요약 타일 */
+    --brand: #C8102E;      /* 타이거즈 레드 */
+    --brand-soft: #FDECEC; /* 말풍선 배경 */
+    --accent: #FF6B6B;     /* 검정 위 작은 빨간 글씨 */
+    --star: #FFC93C;       /* 순위 별 */
+    --paper: #F4F1EC;      /* 전체 배경 */
+    --cream: #FBF7F1;      /* 리그 평균 줄, 준비 중 타일 */
+    --line: #ECE5DD;       /* 구분선, 꺼진 불 */
+    --muted: #7A7268;
+    --good: #C8102E;       /* 리그 평균보다 좋음 */
+    --bad: #6B7A90;        /* 리그 평균보다 아쉬움 */
+    --display: "Jua", sans-serif;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; color: #222; background: #f6f6f6; }
-.container { max-width: 480px; margin: 0 auto; padding: 16px; }
-h1 { margin: 8px 0 0; font-size: 24px; }
-h2 { font-size: 18px; margin: 24px 0 8px; }
-.sub { margin: 4px 0 16px; color: #777; font-size: 14px; }
-.search { display: flex; gap: 8px; }
-.search input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
-.search button { padding: 10px 14px; border: 0; border-radius: 8px; background: #1a3a6b; color: #fff; font-size: 16px; }
-.notice { padding: 12px; background: #fff; border-radius: 8px; color: #777; font-size: 14px; }
-.rank-list { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 8px; }
-.rank-list li + li { border-top: 1px solid #eee; }
-.rank-list a { display: flex; align-items: center; gap: 10px; padding: 12px; color: inherit; text-decoration: none; }
-.rank { width: 24px; font-weight: 700; color: #1a3a6b; }
-.name { flex: 1; font-weight: 600; }
-.team, .views { color: #777; font-size: 14px; }
-.home-link { font-weight: 700; color: #1a3a6b; text-decoration: none; }
-.tabs { display: flex; margin: 12px 0; border-bottom: 1px solid #ddd; }
-.tabs a { flex: 1; padding: 10px; text-align: center; color: #777; text-decoration: none; }
-.tabs a.active { color: #1a3a6b; font-weight: 700; border-bottom: 2px solid #1a3a6b; }
+body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font-family: "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", sans-serif;
+}
+a { color: inherit; }
+.container { max-width: 480px; margin: 0 auto; padding: 0 16px 16px; }
+
+/* ---------- 공통: 검정 헤더 + 줄무늬 ---------- */
+.top {
+    position: relative; overflow: hidden;
+    margin: 0 -16px; padding: 18px 16px 16px;
+    background: var(--ink); color: #fff;
+}
+/* 오른쪽 위 호랑이 줄무늬 (로고 대신 패턴만) */
+.top::after {
+    content: ""; position: absolute; top: 0; right: -30px; width: 150px; height: 100%;
+    background: repeating-linear-gradient(115deg, transparent 0 18px, var(--brand) 18px 26px);
+    opacity: .5; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+            mask-image: linear-gradient(to left, #000, transparent);
+}
+.top > * { position: relative; z-index: 1; }
+.stripe {
+    height: 12px; margin: 0 -16px;
+    background: repeating-linear-gradient(115deg, var(--brand) 0 14px, var(--ink) 14px 20px);
+}
+.logo { font-family: var(--display); font-size: 30px; margin: 0; letter-spacing: 1px; }
+.logo-link { font-family: var(--display); font-size: 20px; text-decoration: none; }
+.tagline { margin: 2px 0 14px; font-size: 13px; color: #BDB5AB; }
+.notice { padding: 12px; background: #fff; border-radius: 12px; color: var(--muted); font-size: 14px; }
+
+/* 검색창 (홈 + 목록 공용) */
+.search { display: flex; gap: 6px; }
+.search input {
+    flex: 1; min-width: 0; padding: 10px 14px; border: 0; border-radius: 12px;
+    font-size: 16px; /* 16px 미만이면 아이폰이 확대해버림 */
+    background: #fff; color: var(--ink);
+}
+.search button {
+    padding: 0 16px; border: 0; border-radius: 12px;
+    background: var(--brand); color: #fff; font-family: var(--display); font-size: 16px;
+}
+
+/* ---------- 홈 ---------- */
+.section-title { font-family: var(--display); font-size: 20px; font-weight: 400; margin: 22px 0 10px; }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.tile {
+    display: flex; flex-direction: column; gap: 4px; min-height: 92px; padding: 14px;
+    border: 0; border-radius: 16px; background: #fff; text-align: left;
+    text-decoration: none; font: inherit; color: var(--ink); cursor: pointer;
+    box-shadow: 0 2px 0 var(--line);
+}
+.tile-title { font-family: var(--display); font-size: 19px; }
+.tile-desc { font-size: 12px; color: var(--muted); }
+.tile.soon { background: var(--cream); border: 1.5px dashed #D9CFC3; box-shadow: none; }
+.soon-pill {
+    align-self: flex-start; margin-top: auto; padding: 2px 8px; border-radius: 999px;
+    background: var(--ink); color: #fff; font-size: 11px;
+}
+
+.rank-list { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+.rank-list li + li { border-top: 1px solid var(--line); }
+.rank-list a { display: flex; align-items: center; gap: 10px; padding: 11px 14px; text-decoration: none; }
+.rank-no {
+    width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px;
+    background: var(--paper); font-family: var(--display); font-size: 15px;
+}
+.rank-list li:nth-child(-n+3) .rank-no { background: var(--brand); color: #fff; }
+.rank-list .name { flex: 1; font-weight: 700; }
+.rank-list .team, .rank-list .views { color: var(--muted); font-size: 13px; }
+
+/* 준비 중 팝업 (<dialog>) */
+.popup { width: min(320px, 86vw); padding: 24px 20px 18px; border: 0; border-radius: 20px; text-align: center; }
+.popup::backdrop { background: rgba(26, 26, 26, .55); }
+.popup h3 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; font-weight: 400; }
+.popup p { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #555; }
+.popup button {
+    width: 100%; padding: 12px; border: 0; border-radius: 12px;
+    background: var(--brand); color: #fff; font-family: var(--display); font-size: 17px;
+}
+
+/* ---------- 목록 ---------- */
+.list-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.list-page .top { flex: none; padding-bottom: 0; }
+.tabs { display: flex; gap: 18px; margin-top: 10px; }
+.tabs a { padding: 8px 2px 10px; color: #9A9188; text-decoration: none; font-family: var(--display); font-size: 18px; border-bottom: 3px solid transparent; }
+.tabs a.active { color: #fff; border-bottom-color: var(--brand); }
+.list-form { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 12px; }
 .filters { display: flex; flex-direction: column; gap: 8px; }
-.search-row { display: flex; gap: 6px; }
-.search-row input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; background: #fff; }
-.search-row button { padding: 0 14px; border: 0; border-radius: 10px; background: #1a3a6b; color: #fff; font-size: 14px; }
+.filters .search input { border: 1px solid var(--line); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips select {
     appearance: none; -webkit-appearance: none;
-    padding: 4px 24px 4px 10px; border: 1px solid #ddd; border-radius: 999px; font-size: 14px; color: #333;
-    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center / 9px;
+    padding: 5px 26px 5px 12px; border: 1px solid #D9CFC3; border-radius: 999px;
+    font-size: 14px; color: var(--ink);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center / 9px;
 }
-.hint { margin: 8px 0 0; font-size: 13px; color: #777; }
-.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0; }
-.pager button { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 14px; }
-.pager button:disabled { color: #bbb; }
-.list-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-.list-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.stat-table { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-top: 12px; background: #fff; border-radius: 8px; font-variant-numeric: tabular-nums; }
-.stat-table .thead { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px 0 #e6e6e6; }
-.pager { margin: 12px 0 0; }
-.stat-table .tr { display: grid; align-items: center; border-top: 1px solid #f0f0f0; color: inherit; text-decoration: none; }
+/* 정렬 select는 늘 값이 있으니 빨강으로 강조 */
+.chips select.active {
+    border-color: var(--brand); background-color: var(--brand); color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+.hint { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: 1px; }
+.dot.good { background: var(--good); }
+.dot.bad { background: var(--bad); }
+
+.stat-table {
+    flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-top: 10px;
+    background: #fff; border-radius: 14px; font-variant-numeric: tabular-nums;
+}
+.stat-table .thead { position: sticky; top: 0; z-index: 1; }
+.stat-table .tr { display: grid; align-items: center; border-top: 1px solid var(--line); text-decoration: none; }
 .stat-table.batter .tr { grid-template-columns: minmax(0, 1fr) 44px 52px 44px 56px; }
 .stat-table.pitcher .tr { grid-template-columns: minmax(0, 1fr) 58px 36px 36px 42px 34px 28px 36px; }
 .stat-table .tr > div { padding: 10px 2px; text-align: right; white-space: nowrap; }
 .stat-table .tr > div:last-child { padding-right: 10px; }
-.stat-table .tr > .who { padding-left: 10px; text-align: left; min-width: 0; }
+.stat-table .tr > .who { padding-left: 12px; text-align: left; min-width: 0; }
 .stat-table.batter .tr > div { font-size: 15px; }
 .stat-table.pitcher .tr > div { font-size: 13px; }
-.stat-table .tr.th { border-top: 0; }
-.stat-table .tr.th > div { padding-top: 8px; padding-bottom: 8px; font-size: 11px; color: #666; }
-.stat-table .tr.avg { background: #f4f6fa; color: #555; }
-.stat-table .tr.avg > .who { font-size: 12px; font-weight: 700; }
+.stat-table .tr.th { border-top: 0; background: var(--ink); color: #fff; }
+.stat-table .tr.th > div { padding-top: 9px; padding-bottom: 9px; font-size: 11px; color: #CFC7BD; }
+.stat-table .tr.th > .on { color: #fff; font-weight: 700; }
+.stat-table .tr.avg { background: var(--cream); color: var(--muted); }
+.stat-table .tr.avg > .who { font-size: 12px; font-weight: 700; color: var(--ink); }
+.stat-table a.tr:active { background: var(--brand-soft); }
 .stat-table .who .name { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-.stat-table .who .team { display: block; font-size: 11px; color: #666; }
-.stat-table .on { font-weight: 800; }                    /* 기존 줄을 이걸로 교체 */
-.stat-table .tr.th .on { color: #1a3a6b; }
-.good { color: #1a5fb4; }
-.bad { color: #b45309; }
-.back-link { font-size: 14px; color: #1a3a6b; text-decoration: none; }
-.detail-head { margin: 12px 0; }
-.detail-head h1 { margin: 0; font-size: 26px; }
-.detail-head small { margin-left: 8px; font-size: 15px; font-weight: 400; color: #555; }
-.detail-sub { margin: 4px 0 0; font-size: 13px; color: #555; }
-.notice-warn { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: #fff6e8; color: #6b4a12; font-size: 13px; line-height: 1.5; }
-.cards { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
-.card { background: #fff; border-radius: 12px; padding: 16px; }
-.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.card-title { font-size: 17px; font-weight: 800; }
-.card-en { margin-left: 4px; font-size: 12px; color: #666; }
-.card-value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.card-meaning { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #444; }
-.card-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; font-size: 14px; line-height: 1.5; }
-.card-body p { margin: 0 0 6px; }
-.card-rank { color: #333; }
-.bar { height: 8px; border-radius: 4px; background: #e9edf3; overflow: hidden; }
-.bar-fill { height: 100%; background: #1a5fb4; }
+.stat-table .who .team { display: block; font-size: 11px; color: var(--muted); }
+/* 정렬 중인 열은 숫자를 Jua로 크게 */
+.stat-table a.tr > .on, .stat-table .tr.avg > .on { font-family: var(--display); font-size: 17px; }
+.stat-table.pitcher a.tr > .on, .stat-table.pitcher .tr.avg > .on { font-size: 15px; }
+
+.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 12px 0 0; font-size: 14px; }
+.pager button { padding: 7px 14px; border: 1px solid #D9CFC3; border-radius: 10px; background: #fff; font-size: 14px; color: var(--ink); }
+.pager button:disabled { color: #C9C1B7; }
+
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+/* ---------- 상세 ---------- */
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 13px; color: #BDB5AB; text-decoration: none; }
+.detail-label { margin: 0; font-size: 12px; color: var(--accent); }
+.detail-name { display: flex; align-items: center; gap: 8px; margin: 2px 0 14px; }
+.detail-name h1 { margin: 0; font-family: var(--display); font-size: 32px; font-weight: 400; }
+.pos-pill { padding: 2px 10px; border-radius: 999px; background: var(--brand); font-size: 12px; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.summary div { padding: 10px; border-radius: 12px; background: var(--ink-2); }
+.summary small { display: block; font-size: 11px; color: #9A9188; }
+.summary b { font-family: var(--display); font-size: 20px; font-weight: 400; }
+
+.notice-warn { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #FFF4E0; color: #6B4A12; font-size: 13px; line-height: 1.55; }
+
+.cards { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 24px; }
+.card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 2px 0 var(--line); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card-title { font-family: var(--display); font-size: 19px; }
+.card-en { margin-left: 4px; font-size: 12px; color: var(--muted); }
+.card-value {
+    min-width: 76px; padding: 4px 12px; border-radius: 12px; background: var(--paper);
+    text-align: center; font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums;
+}
+.card-meaning { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: #555; }
+/* 리그 평균 비교 = 말풍선 */
+.bubble {
+    margin: 12px 0 0; padding: 10px 14px; border-radius: 4px 16px 16px 16px;
+    background: var(--brand-soft); font-size: 14px; font-weight: 700; line-height: 1.5;
+}
+/* 순위 한 줄 */
+.rank-line { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 13px; color: #444; }
+.rank-badge {
+    display: inline-flex; align-items: center; gap: 4px; flex: none;
+    padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--ink); color: #fff;
+    font-family: var(--display); font-size: 15px;
+}
+.rank-badge svg { width: 13px; height: 13px; fill: var(--star); }
+.rank-none { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+/* 막대 = 전광판 불 10칸, 다음 줄에 꽉 차게 */
+.lights { display: flex; gap: 4px; margin-top: 10px; }
+.lights i { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
+.lights i.on { background: var(--brand); }

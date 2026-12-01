@@ -1,21 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="|${p.name} - KBOK|">타자 상세 - KBOK</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/head :: head(|${p.name} - KBOK|)}"></head>
 <body>
 <main class="container">
-    <a th:href="@{/batters}" class="back-link">← 타자 목록</a>
-
-    <header class="detail-head">
-        <h1><span th:text="${p.name}">김도영</span><small th:text="${p.team}">KIA</small></h1>
-        <p class="detail-sub"
-           th:text="|${p.season} 시즌 · ${p.position} · ${p.pa}타석|">
-            2026 시즌 · 내야수 · 500타석</p>
-    </header>s
+    <header class="top">
+        <a th:href="@{/batters}" class="back-link">← 타자 목록</a>
+        <p class="detail-label" th:text="|${p.team} · ${p.season} 시즌 · ${p.pa}타석|">KIA · 2026 시즌 · 500타석</p>
+        <div class="detail-name">
+            <h1 th:text="${p.name}">김도영</h1>
+            <span class="pos-pill" th:text="${p.position}">내야수</span>
+        </div>
+        <div class="summary">
+            <!-- 카드 중에서 대표 기록 3개만 뽑아서 위에 요약 -->
+            <div th:each="c : ${cards}" th:if="${c.english == 'AVG' or c.english == 'HR' or c.english == 'OPS'}">
+                <small th:text="${c.title}">타율</small><b th:text="${c.value}">.308</b>
+            </div>
+        </div>
+    </header>
+    <div class="stripe"></div>
 
     <p class="notice-warn" th:if="${notice}" th:text="${notice}">규정타석 안내</p>
 

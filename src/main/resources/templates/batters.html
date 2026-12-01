@@ -1,25 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>타자 기록 - KBOK</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/head :: head('타자 기록 - KBOK')}"></head>
 <body>
     <main class="container list-page">
-        <a th:href="@{/}" class="home-link">KBOK</a>
-
-        <nav class="tabs">
-            <a th:href="@{/batters}" class="active">타자</a>
-            <a th:href="@{/pitchers}">투수</a>
-        </nav>
+        <header class="top">
+            <a th:href="@{/}" class="logo-link">KBOK</a>
+            <nav class="tabs">
+                <a th:href="@{/batters}" class="active">타자</a>
+                <a th:href="@{/pitchers}">투수</a>
+            </nav>
+        </header>
+        <div class="stripe"></div>
 
         <form class="list-form" th:action="@{/batters}" method="get">
             <input type="hidden" name="season" th:value="${cond.season}">
 
             <div class="filters">
-                <div class="search-row">
+                <div class="search">
                     <input type="search" name="name" th:value="${cond.name}" placeholder="선수 이름 검색">
                     <button type="submit">검색</button>
                 </div>
@@ -29,17 +26,17 @@
                         <option th:each="t : ${teams}" th:value="${t}" th:text="${t}"
                                 th:selected="${t == cond.team}">KIA</option>
                     </select>
-                    <select name="sort" onchange="this.form.submit()">
+                    <select name="sort" class="active" onchange="this.form.submit()">
                         <option value="OPS" th:selected="${cond.sort.name() == 'OPS'}">OPS순</option>
                         <option value="AVG" th:selected="${cond.sort.name() == 'AVG'}">타율순</option>
                         <option value="HR" th:selected="${cond.sort.name() == 'HR'}">홈런순</option>
                     </select>
                 </div>
             </div>
-      
+
             <p class="hint" th:if="${cond.sort.rateStat}">
                 타율·OPS 순위는 규정타석을 채운 타자가 먼저 나와요. <br>
-                <span class="good">●</span> 리그 평균보다 좋음 <span class="bad">●</span> 나쁨 · 규정타석 미달 선수는 색 없음
+                <span class="dot good"></span> 리그 평균보다 좋음 &nbsp;<span class="dot bad"></span> 아쉬움 · 규정타석 미달 선수는 색 없음
             </p>
 
             <p th:if="${page.empty}" class="notice">조건에 맞는 선수가 없어요.</p>
@@ -56,9 +53,11 @@
                 <div class="tr avg">
                     <div class="who">리그 평균</div>
                     <div>-</div>
-                    <div th:text="${#numbers.formatDecimal(league.avg(), 0, 3)}">.265</div>
+                    <div th:classappend="${cond.sort.name() == 'AVG'} ? 'on'"
+                         th:text="${#numbers.formatDecimal(league.avg(), 0, 3)}">.265</div>
                     <div>-</div>
-                    <div th:text="${#numbers.formatDecimal(league.ops(), 0, 3)}">.740</div>
+                    <div th:classappend="${cond.sort.name() == 'OPS'} ? 'on'"
+                         th:text="${#numbers.formatDecimal(league.ops(), 0, 3)}">.740</div>
                 </div>
                 </div>
 
