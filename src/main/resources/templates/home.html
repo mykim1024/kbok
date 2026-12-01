@@ -1,23 +1,41 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>KBOK</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/head :: head('KBOK')}"></head>
 <body>
 <main class="container">
-    <h1>KBOK</h1>
-    <p class="sub">야구 기록, 쉽게 읽기</p>
+    <header class="top">
+        <h1 class="logo">KBOK</h1>
+        <p class="tagline">야구 기록, 쉽게 읽기</p>
+        <form th:action="@{/batters}" method="get" class="search">
+            <input type="search" name="name" placeholder="선수 이름 검색">
+            <button type="submit">검색</button>
+        </form>
+    </header>
+    <div class="stripe"></div>
 
-    <form th:action="@{/batters}" method="get" class="search">
-        <input type="text" name="name" placeholder="선수 이름 검색">
-        <button type="submit">검색</button>
-    </form>
+    <nav class="menu">
+        <a class="tile" th:href="@{/batters}">
+            <span class="tile-title">타자 기록</span>
+            <span class="tile-desc">타율·홈런·OPS</span>
+        </a>
+        <a class="tile" th:href="@{/pitchers}">
+            <span class="tile-title">투수 기록</span>
+            <span class="tile-desc">평균자책점·WHIP·탈삼진</span>
+        </a>
+        <button type="button" class="tile soon" data-soon="선수 비교"
+                data-desc="두 선수를 나란히 놓고 누가 어떤 기록에서 앞서는지 보여줄 거예요.">
+            <span class="tile-title">선수 비교</span>
+            <span class="soon-pill">준비 중</span>
+        </button>
+        <button type="button" class="tile soon" data-soon="한 타석 대결"
+                data-desc="투수와 타자를 골라 한 타석 승부를 기록으로 붙여볼 거예요.">
+            <span class="tile-title">한 타석 대결</span>
+            <span class="soon-pill">준비 중</span>
+        </button>
+    </nav>
 
     <section>
-        <h2>오늘 많이 본 선수</h2>
+        <h2 class="section-title">오늘 많이 본 선수 TOP 10</h2>
 
         <p th:if="${popularError}" class="notice">
             인기 선수를 불러오지 못했어요. 잠시 후 다시 시도해주세요.
@@ -26,12 +44,12 @@
             오늘은 아직 조회된 선수가 없어요.
         </p>
 
-        <ol th:unless="${popularError}" class="rank-list">
+        <ol th:unless="${popularError or #lists.isEmpty(popular)}" class="rank-list">
             <li th:each="p : ${popular}">
                 <a th:href="${p.type.name() == 'BATTER'}
                         ? @{/batters/{id}(id=${p.kboPlayerId}, season=${season})}
                         : @{/pitchers/{id}(id=${p.kboPlayerId}, season=${season})}">
-                    <span class="rank" th:text="${p.rank}">1</span>
+                    <span class="rank-no" th:text="${p.rank}">1</span>
                     <span class="name" th:text="${p.name}">김도영</span>
                     <span class="team" th:text="${p.team}">KIA</span>
                     <span class="views" th:text="|${p.views}회|">12회</span>
@@ -40,5 +58,22 @@
         </ol>
     </section>
 </main>
+
+<dialog class="popup" id="soon-popup">
+    <h3><span id="soon-title">선수 비교</span>는 준비 중이에요</h3>
+    <p><span id="soon-desc"></span><br>조금만 기다려 주세요!</p>
+    <form method="dialog"><button>알겠어요</button></form>
+</dialog>
+
+<script>
+    const popup = document.getElementById('soon-popup');
+    document.querySelectorAll('[data-soon]').forEach(tile => {
+        tile.addEventListener('click', () => {
+            document.getElementById('soon-title').textContent = tile.dataset.soon;
+            document.getElementById('soon-desc').textContent = tile.dataset.desc;
+            popup.showModal();
+        });
+    });
+</script>
 </body>
 </html>

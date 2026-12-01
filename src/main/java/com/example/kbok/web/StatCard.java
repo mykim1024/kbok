@@ -15,6 +15,7 @@ public record StatCard(
     String meaning,
     String compare,
     String rank,
+    Integer rankNo,
     Integer bar
 ) {
     public static StatCard of(StatInterpretation s, PlayerType type, boolean comparable){
@@ -31,6 +32,7 @@ public record StatCard(
             guid.meaning(),
             compareText(s.key(), value, avg, comparable),
             rankText(s, type),
+            s.rank(),
             ranked ? barWidth(s.rank(), s.total()) : null
         );
     }
@@ -90,7 +92,7 @@ public record StatCard(
 
         String group = isRate ? (isBatter ? "규정타석 타자 " : "규정이닝 투수 ") : (isBatter ? "전체 타자 " : "전체 투수 ");
 
-        return group + s.total() + "명 중 " + s.rank() + "위 · 상위 " + s.topPercent() + "%";
+        return group + s.total() + "명 중 상위 " + s.topPercent() + "%";
     }
 
     private static BigDecimal toDecimal(Number n) {

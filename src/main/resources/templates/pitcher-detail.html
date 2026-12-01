@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="|${p.name} - KBOK|">투수 상세 - KBOK</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/head :: head(|${p.name} - KBOK|)}"></head>
 <body>
 <main class="container">
-    <a th:href="@{/pitchers}" class="back-link">← 투수 목록</a>
-
-    <header class="detail-head">
-        <h1><span th:text="${p.name}">곽빈</span><small th:text="${p.team}">두산</small></h1>
-        <p class="detail-sub"
-           th:text="|${p.season} 시즌 · ${p.games}경기 (선발 ${p.gamesStarted}) · ${p.inningsPitched}이닝|">
-            2026 시즌 · 30경기 (선발 30) · 161이닝</p>
+    <header class="top">
+        <a th:href="@{/pitchers}" class="back-link">← 투수 목록</a>
+        <p class="detail-label" th:text="|${p.team} · ${p.season} 시즌|">두산 · 2026 시즌</p>
+        <div class="detail-name">
+            <h1 th:text="${p.name}">곽빈</h1>
+            <span class="pos-pill">투수</span>
+        </div>
+        <div class="summary">
+            <div><small>경기</small><b th:text="${p.games}">30</b></div>
+            <div><small>선발</small><b th:text="${p.gamesStarted}">30</b></div>
+            <div><small>이닝</small><b th:text="${p.inningsPitched}">161</b></div>
+        </div>
     </header>
+    <div class="stripe"></div>
 
     <p class="notice-warn" th:if="${notice}" th:text="${notice}">규정이닝 안내</p>
 
