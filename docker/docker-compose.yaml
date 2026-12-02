@@ -1,18 +1,23 @@
 services:
   app:
     build:
-        context: ..
-        dockerfile: Dockerfile
+      context: ..
+      dockerfile: Dockerfile
     container_name: kbok-app
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      KBOK_ADMIN_KEY: ${KBOK_ADMIN_KEY}
       TZ: Asia/Seoul
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
@@ -20,7 +25,7 @@ services:
     image: postgres:16
     container_name: kbok-postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -35,6 +40,23 @@ services:
       retries: 10
     restart: unless-stopped
 
+  redis:
+    image: redis:7
+    container_name: kbok-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - kbok_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   kbok_pgdata:
     name: kbok_pgdata
+  kbok_redisdata:
+    name: kbok_redisdata
