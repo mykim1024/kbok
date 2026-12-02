@@ -88,7 +88,7 @@ public class BatterStatQueryRepository {
         return StringUtils.hasText(name) ? player.name.contains(name) : null;
     }
 
-    //규정타석 확인
+    //규정타석 검색
     private BooleanExpression qualifiedOnly(Boolean qualified){
         return Boolean.TRUE.equals(qualified) ? isQualified() : null;
     }
@@ -155,12 +155,12 @@ public class BatterStatQueryRepository {
             .fetchOne();
     }
 
-    //규정타석 확인
+    //규정타석 달성 확인
     private BooleanExpression isQualified() {
         return batterStat.pa.goe(BattingStandard.QUALIFIED_PA);
     }
 
-    //최종정렬
+    //정렬
     private OrderSpecifier<?>[] orders(BatterSort sort) {
         List<OrderSpecifier<?>> orders = new ArrayList<>();
         if (sort.isRateStat()) {
