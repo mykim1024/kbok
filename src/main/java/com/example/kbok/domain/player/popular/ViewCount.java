@@ -26,12 +26,4 @@ public record ViewCount(
         }
     }
 
-    public static ViewCount from(String member, Double score){
-        String[] parts = member.split(":", 2);
-        return new ViewCount(
-            PlayerType.valueOf(parts[0]), 
-            parts[1], 
-            score == null ? 0 : score.longValue());
-    }
-
 }
