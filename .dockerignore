@@ -1,0 +1,12 @@
+.git
+.gradle
+build
+out
+bin
+.idea
+.vscode
+logs
+HELP.md
+.env
+docker/.env
+**/application-local.properties
