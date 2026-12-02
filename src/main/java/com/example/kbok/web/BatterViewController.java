@@ -60,7 +60,7 @@ public class BatterViewController {
 
         playerViewCounter.increase(PlayerType.BATTER, kboPlayerId);
 
-        boolean comparable = detail.pa() != null & detail.pa() >= BattingStandard.COMPARABLE_PA;
+        boolean comparable = detail.pa() != null && detail.pa() >= BattingStandard.COMPARABLE_PA;
 
         model.addAttribute("p", detail);
         model.addAttribute("cards", detail.stats().stream()

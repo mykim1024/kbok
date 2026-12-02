@@ -13,8 +13,8 @@
     --cream: #FBF7F1;      /* 리그 평균 줄, 준비 중 타일 */
     --line: #ECE5DD;       /* 구분선, 꺼진 불 */
     --muted: #7A7268;
-    --good: #C8102E;       /* 리그 평균보다 좋음 */
-    --bad: #6B7A90;        /* 리그 평균보다 아쉬움 */
+    --good: #C8102E;      /* 리그 평균보다 좋음 (파랑) */
+    --bad: #1F5FBF;        /* 리그 평균보다 아쉬움 (빨강) */
     --display: "Jua", sans-serif;
 }
 
@@ -199,3 +199,24 @@ a { color: inherit; }
 .lights { display: flex; gap: 4px; margin-top: 10px; }
 .lights i { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
 .lights i.on { background: var(--brand); }
+
+/* 에러 화면 */
+.error-page {
+    padding: 48px 20px;
+    text-align: center;
+}
+.error-code {
+    font-size: 56px;
+    font-weight: 800;
+    color: #C8102E;      /* 타이거즈 빨강 */
+    margin: 0 0 8px;
+}
+.error-page .btn {
+    display: inline-block;
+    margin: 16px 4px 0;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #1b1b1b;
+    color: #fff;
+    text-decoration: none;
+}

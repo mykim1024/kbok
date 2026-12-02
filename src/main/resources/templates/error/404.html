@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('페이지를 찾을 수 없어요 | KBOK')}"></head>
+<body>
+<main class="container">
+    <header class="top">
+        <a th:href="@{/}" class="logo-link">KBOK</a>
+        <nav class="tabs">
+            <a th:href="@{/batters}">타자</a>
+            <a th:href="@{/pitchers}">투수</a>
+        </nav>
+    </header>
+    <section class="error-page">
+        <p class="error-code">404</p>
+        <h1>찾는 페이지가 없어요</h1>
+        <p>주소가 잘못됐거나, 이번 시즌 기록이 없는 선수일 수 있어요.</p>
+        <a th:href="@{/}" class="btn">홈으로 가기</a>
+        <a th:href="@{/batters}" class="btn">타자 기록 보기</a>
+    </section>
+</main>
+</body>
+</html>

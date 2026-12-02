@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('잠시 문제가 생겼어요 | KBOK')}"></head>
+<body>
+<main class="container">
+    <header class="top">
+        <a th:href="@{/}" class="logo-link">KBOK</a>
+        <nav class="tabs">
+            <a th:href="@{/batters}">타자</a>
+            <a th:href="@{/pitchers}">투수</a>
+        </nav>
+    </header>
+    <section class="error-page">
+        <p class="error-code" th:text="${status}">500</p>
+        <h1>잠시 문제가 생겼어요</h1>
+        <p>서버에서 오류가 났어요. 조금 뒤에 다시 시도해주세요.</p>
+        <a th:href="@{/}" class="btn">홈으로 가기</a>
+    </section>
+</main>
+</body>
+</html>
