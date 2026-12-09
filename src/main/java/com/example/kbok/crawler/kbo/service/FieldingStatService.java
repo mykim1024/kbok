@@ -24,17 +24,9 @@ public class FieldingStatService {
         List<FieldingStatDto> list = crawler.crawlFielding(teamCode, season);
         Integer seasonValue = Integer.parseInt(season);
 
-        int successCount = 0;
-        for (FieldingStatDto dto : list) {
-            try {
-                mapper.upsert(dto, seasonValue);
-                successCount++;
-            } catch (Exception e) {
-                log.warn("[FieldingStat] 저장 실패 - name={}, pos={}, error={}", dto.getName(), dto.getPosition(), e.getMessage());
-            }
-        }
+        int saved = mapper.upsertAll(list, seasonValue);
+        log.info("[FieldingStat] {} 저장 완료 - {}명", teamCode, saved);
 
-        log.info("[FieldingStat] {} 완료 - {}/{}", teamCode, successCount, list.size());
-        return successCount;
+        return saved;
     }
 }
