@@ -1,6 +1,9 @@
 package com.example.kbok.crawler.kbo.mapper;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.kbok.crawler.kbo.dto.FieldingStatDto;
 import com.example.kbok.domain.player.entity.FieldingStat;
@@ -19,7 +22,7 @@ public class FieldingStatMapper {
     private final TeamRepository teamRepository;
     private final PlayerResolver playerResolver;
 
-    public FieldingStat upsert(FieldingStatDto dto, Integer season) {
+    private FieldingStat upsert(FieldingStatDto dto, Integer season) {
         Team team = teamRepository.findByName(dto.getTeam())
             .orElseThrow(() -> new IllegalStateException("[FieldingStat] 팀 없음: " + dto.getTeam()));
         String playerId = String.valueOf(dto.getPlayerId());
@@ -33,7 +36,7 @@ public class FieldingStatMapper {
             .findByPlayerKboPlayerIdAndSeasonAndPosition(playerId, season, dto.getPosition())
             .map(existing -> {
                 existing.updateFieldingStat(team, games, errors, dto.getFieldingPct());
-                return fieldingStatRepository.save(existing);   // 변경 감지에 기대지 않고 명시적으로 저장
+                return existing;
             })
             .orElseGet(() -> fieldingStatRepository.save(
                 FieldingStat.builder()
@@ -46,5 +49,18 @@ public class FieldingStatMapper {
                     .fieldingPct(dto.getFieldingPct())
                     .build()
             ));
+    }
+
+    @Transactional
+    public int upsertAll(List<FieldingStatDto> list, int season){
+        for(FieldingStatDto dto : list){
+            try {
+                upsert(dto, season);
+            } catch (RuntimeException e) { 
+                   throw new IllegalStateException(String.format("[FieldingStat] 저장 실패 - kboPlayerId=%d, name=%s", dto.getPlayerId(), dto.getName()), e);
+            }
+        }
+
+        return list.size();
     }
 }

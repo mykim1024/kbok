@@ -1,8 +1,10 @@
 package com.example.kbok.crawler.kbo.mapper;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.kbok.crawler.kbo.dto.PlayerProfileDto;
 import com.example.kbok.domain.player.entity.Player;
@@ -28,7 +30,7 @@ public class PlayerProfileMapper {
     private final PlayerRepository playerRepository;
     private final TeamRepository teamRepository;
 
-    public Player upsert(PlayerProfileDto dto){
+    private Player upsert(PlayerProfileDto dto){
         String teamName = TEAM_ALIAS.getOrDefault(dto.getTeamName(), dto.getTeamName());
         Team team = teamRepository.findByName(teamName)
                     .orElseThrow(() -> new IllegalStateException(
@@ -58,5 +60,17 @@ public class PlayerProfileMapper {
                 .backNumber(dto.getBackNumber())
                 .build()
         ));
+    }
+
+    @Transactional
+    public int upsertAll(List<PlayerProfileDto> list){
+        for(PlayerProfileDto dto : list){
+            try {
+                upsert(dto);
+            }  catch (RuntimeException e) { 
+                throw new IllegalStateException(String.format("[PlayerProfile] 저장 실패 - kboPlayerId=%d, name=%s", dto.getKboPlayerId(), dto.getName()), e);
+            }
+        }
+        return list.size();
     }
 }

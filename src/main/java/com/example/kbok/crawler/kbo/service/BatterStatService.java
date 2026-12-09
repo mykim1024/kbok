@@ -17,7 +17,6 @@ import com.example.kbok.crawler.kbo.dto.RunnerStatDto;
 import com.example.kbok.crawler.kbo.mapper.BatterStatMapper;
 import com.example.kbok.crawler.kbo.util.CollectVerifier;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,7 +48,10 @@ public class BatterStatService {
             log.info("[BatterStat] {} 타석 없는 선수 {}명 제외 (투수·대주자 전용 등)", teamCode, excluded);
         }
         
-        return saveAll(batters, teamCode);
+        int saved = mapper.upsertAll(batters);
+        log.info("[BatterStat] {} 저장 완료 - {}명", teamCode, saved);
+        
+        return saved;
     }    
 
     public List<BatterStatDto> mergedResult(List<BatterStatBasic1Dto> basic1List, List<BatterStatBasic2Dto> basic2List, Integer season){
@@ -69,45 +71,14 @@ public class BatterStatService {
             .collect(Collectors.toList());
     }
 
-    @Transactional
-    public int saveAll(List<BatterStatDto> list, String teamCode){
-        int successCount = 0;
-
-        for(BatterStatDto dto : list){
-             try {
-                mapper.upsert(dto);
-                successCount++;
-             } catch (Exception e) {
-                log.warn("[BatterStat] 저장 실패 - name={}, error={}", dto.getName(), e.getMessage());
-             }
-        }
-        
-        log.info("[BatterStat] {} 완료 - {}/{}", teamCode, successCount, list.size());
-        return successCount;
-    }
-
     /** 주루 기록 수집 → 저장된 타자 기록에 도루·도루 실패 반영. 타자 기록을 먼저 수집한 뒤 호출해야 한다. */
     public int syncRunning(String season, String teamCode) throws IOException, InterruptedException {
         List<RunnerStatDto> runners = crawler.crawlRunner(teamCode, season);
         Integer seasonValue = Integer.parseInt(season);
 
-        int updated = 0;
-        int noBatting = 0;
-        for (RunnerStatDto dto : runners) {
-            try {
-                if (mapper.updateRunning(dto, seasonValue)) {
-                    updated++;
-                } else {
-                    // 타석 없는 선수는 타자 기록을 저장하지 않으므로 주루 기록도 반영할 곳이 없다
-                    noBatting++;
-                    log.debug("[Running] 타자 기록 없음 - name={}", dto.getName());
-                }
-            } catch (Exception e) {
-                log.warn("[Running] 반영 실패 - name={}, error={}", dto.getName(), e.getMessage());
-            }
-        }
-
-        log.info("[Running] {} 완료 - {}/{} (타석 없는 선수 {}명 제외)", teamCode, updated, runners.size(), noBatting);
+        int updated = mapper.updateRunningAll(runners, seasonValue);
+        log.info("[Running] {} 반영 완료 - {}/{}명 (타자 기록 없는 선수 {}명 제외)",
+            teamCode, updated, runners.size(), runners.size() - updated);
         return updated;
     }
 }

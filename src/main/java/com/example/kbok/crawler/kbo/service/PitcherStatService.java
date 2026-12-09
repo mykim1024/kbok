@@ -20,8 +20,6 @@ import com.example.kbok.crawler.kbo.parse.PitcherStatBasic2Parse;
 import com.example.kbok.crawler.kbo.parse.PitcherStatDetailParse;
 import com.example.kbok.crawler.kbo.util.CollectVerifier;
 import com.example.kbok.crawler.kbo.util.KboLinkParser;
-
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,7 +52,10 @@ public class PitcherStatService {
 
         List<PitcherStatDto> list = mergeResult(KboLinkParser.parseInteger(season), basic1, basic2, detail);
         
-        return saveAll(list, teamCode);
+        int saved = mapper.upsertAll(list);
+        log.info("[PitcherStat] {} 저장 완료 - {}명", teamCode, saved);
+
+        return saved;
     }
 
     public List<PitcherStatDto> mergeResult(Integer season, Map<Long, PitcherStatBasic1Dto> basic1, Map<Long,PitcherStatBasic2Dto> basic2, Map<Long, PitcherStatDetailDto> detail){
@@ -80,22 +81,5 @@ public class PitcherStatService {
         }
 
         return resultList;
-    }
-
-    @Transactional
-    public int saveAll(List<PitcherStatDto> list, String teamCode){
-        int successCount = 0;
-
-        for(PitcherStatDto dto : list){
-             try {
-                mapper.upsert(dto);
-                successCount++;
-             } catch (Exception e) {
-                log.warn("[PitcherStat] 저장 실패 - name={}, error={}", dto.getName(), e.getMessage());
-             }
-        }
-        
-        log.info("[PitcherStat] {} 완료 - {}/{}", teamCode, successCount, list.size());
-        return successCount;
     }
 }

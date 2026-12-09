@@ -1,6 +1,9 @@
 package com.example.kbok.crawler.kbo.mapper;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.kbok.crawler.kbo.dto.PitcherStatDto;
 import com.example.kbok.domain.player.entity.PitcherStat;
@@ -21,7 +24,7 @@ public class PitcherStatMapper {
     private final TeamRepository teamRepository;
     private final PitcherStatRepository pitcherStatRepository;
 
-    public PitcherStat upsert(PitcherStatDto dto){
+    private PitcherStat upsert(PitcherStatDto dto){
         Team team = teamRepository.findByName(dto.getTeam())
             .orElseThrow(() -> new IllegalStateException("[PitcherStat] 팀 데이터 존재하지 않음."));
         
@@ -37,8 +40,7 @@ public class PitcherStatMapper {
                     dto.getBb(), dto.getIbb(), dto.getHbp(), dto.getSo(), dto.getR(), 
                     dto.getEr(), dto.getWp(), dto.getBk(), dto.getGdp(),
                     dto.getEra(), dto.getWhip());
-                // 서비스 내부 호출이라 @Transactional이 적용되지 않아 변경 감지가 동작하지 않는다 → 명시적으로 저장
-                return pitcherStatRepository.save(existing);
+                return existing;
             })
             .orElseGet(() -> pitcherStatRepository.save(
                 PitcherStat.builder()
@@ -75,6 +77,17 @@ public class PitcherStatMapper {
                     .whip(dto.getWhip())
                     .build()
             ));
-        
+    }
+
+    @Transactional
+    public int upsertAll(List<PitcherStatDto> list){
+        for(PitcherStatDto dto : list){
+            try {
+                upsert(dto);
+            } catch (RuntimeException e) { 
+                   throw new IllegalStateException(String.format("[PitcherStat] 저장 실패 - kboPlayerId=%d, name=%s", dto.getPlayerId(), dto.getName()), e);
+            }
+        }
+        return list.size();
     }
 }

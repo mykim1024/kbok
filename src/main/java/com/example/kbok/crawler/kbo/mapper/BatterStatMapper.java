@@ -1,6 +1,9 @@
 package com.example.kbok.crawler.kbo.mapper;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.kbok.crawler.kbo.dto.BatterStatDto;
 import com.example.kbok.crawler.kbo.dto.RunnerStatDto;
@@ -22,7 +25,7 @@ public class BatterStatMapper  {
     private final TeamRepository teamRepository;
     private final PlayerResolver playerResolver;
 
-    public BatterStat upsert(BatterStatDto dto){
+    private BatterStat upsert(BatterStatDto dto){
         Team team = teamRepository.findByName(dto.getTeam())
                         .orElseThrow(() -> new IllegalStateException(
                             "Team 없음: " + dto.getTeam() + " (10개 팀 시드 데이터 확인 필요"));
@@ -36,8 +39,8 @@ public class BatterStatMapper  {
                     existing.updateBatterStat(player, dto.getGame(), dto.getPa(), dto.getAb(), dto.getRun(), dto.getHit(),
                         dto.getDouble2b(), dto.getTriple3b(), dto.getHr(), dto.getTb(), dto.getRbi(), dto.getSac(), dto.getSf(), dto.getBb(),
                         dto.getIbb(), dto.getHbp(), dto.getSo(), dto.getGdp(), dto.getSlg(), dto.getObp(), dto.getOps(), dto.getAvg());
-                // 서비스 내부 호출이라 @Transactional이 적용되지 않아 변경 감지가 동작하지 않는다 → 명시적으로 저장
-                return batterStatRepository.save(existing);
+                // 트랜잭션 안에서 조회한 엔티티라 값만 바꾸면 커밋할 때 UPDATE된다 (변경 감지)
+                return existing;
             })
             .orElseGet(() -> batterStatRepository.save(
                 BatterStat.builder()
@@ -74,16 +77,45 @@ public class BatterStatMapper  {
      * 주루 기록(도루·도루 실패)을 이미 저장된 타자 기록에 반영한다.
      * 타석 없이 대주자로만 나온 선수처럼 타자 기록이 없으면 false.
      */
-    public boolean updateRunning(RunnerStatDto dto, Integer season){
+    private boolean updateRunning(RunnerStatDto dto, Integer season){
         String playerId = String.valueOf(dto.getPlayerId());
         return batterStatRepository.findByPlayerKboPlayerIdAndSeason(playerId, season)
             .map(existing -> {
                 existing.updateRunning(
                     dto.getSb() != null ? dto.getSb() : 0,
                     dto.getCs() != null ? dto.getCs() : 0);
-                batterStatRepository.save(existing);
                 return true;
             })
             .orElse(false);
+    }
+
+    @Transactional
+    public int upsertAll(List<BatterStatDto> list){
+        for(BatterStatDto dto : list){
+            try {
+                upsert(dto);
+            } catch (RuntimeException e) { 
+                   throw new IllegalStateException(String.format("[BatterStat] 저장 실패 - kboPlayerId=%d, name=%s", dto.getPlayerId(), dto.getName()), e);
+            }
+        }
+        return list.size();
+    }
+
+    @Transactional
+    public int updateRunningAll(List<RunnerStatDto> list, int season){
+        int updated = 0;
+
+        for (RunnerStatDto dto : list) {
+            try {
+                if(updateRunning(dto, season)){
+                    updated++;
+                }else{
+                    log.debug("[Running] 타자 기록 없음 - name={}", dto.getName());
+                }
+            } catch (RuntimeException e) {
+                 throw new IllegalStateException(String.format("[Running] 저장 실패 - kboPlayerId=%d, name=%s", dto.getPlayerId(), dto.getName()), e);
+            }
+        }
+        return updated;
     }
 }
