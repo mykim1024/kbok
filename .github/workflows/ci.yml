@@ -7,7 +7,7 @@ on:                           # "언제" 실행할지
     branches: [main]          # main에 머지될 때
 
 jobs:
-  test: kbok
+  test:
     runs-on: ubuntu-latest    # GitHub가 빌려주는 리눅스 서버에서 실행
 
     services:                 # 테스트하는 동안 옆에 같이 띄울 컨테이너
