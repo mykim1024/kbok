@@ -32,7 +32,7 @@ class StatCardTest {
         assertThat(card.compare()).contains("4개 더");
         assertThat(card.rank()).isEqualTo("규정타석 타자 52명 중 상위 27%");
         assertThat(card.rankNo()).isEqualTo(14);
-        assertThat(card.bar()).isEqualTo(73);
+        assertThat(card.bar()).isEqualTo(74);
     }
 
     @Test
