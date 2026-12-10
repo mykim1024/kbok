@@ -16,7 +16,7 @@ jobs:
         env:
           POSTGRES_DB: kbok
           POSTGRES_USER: kbok
-          POSTGRES_PASSWORD: kbok   
+          POSTGRES_PASSWORD: kbok
         ports: ["5432:5432"]
         options: >-           # DB가 완전히 뜰 때까지 기다리게 하는 설정
           --health-cmd "pg_isready -U kbok -d kbok"
@@ -40,3 +40,32 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/kbok
           DB_USERNAME: kbok
           DB_PASSWORD: kbok
+
+  build-image:
+    needs: test                               # test job이 성공해야 실행
+    if: github.event_name == 'push'           # PR 말고 main에 머지됐을 때만
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read                          # 코드 읽기
+      packages: write                         # 이미지 저장소(GHCR)에 올리기
+
+    steps:
+      - uses: actions/checkout@v4             # 코드 받기 (job마다 새 서버라서 또 필요)
+
+      - uses: docker/login-action@v3          # 이미지 저장소 로그인
+        with:
+          registry: ghcr.io                   # GHCR 주소
+          username: ${{ github.actor }}       # push한 사람 (mykim1024)
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3   # Docker 빌드 도구 준비
+
+      - uses: docker/build-push-action@v6     # 빌드 + 업로드
+        with:
+          context: .                          # Dockerfile이 있는 위치 (프로젝트 루트)
+          push: true                          # 만들고 올리기
+          tags: |
+            ghcr.io/mykim1024/kbok:latest
+            ghcr.io/mykim1024/kbok:${{ github.sha }}
+          cache-from: type=gha                # 이전 빌드 캐시 사용 (두 번째부터 빨라짐)
+          cache-to: type=gha,mode=max
