@@ -5,7 +5,7 @@ KBO 기록 해석 서비스
 숫자만 있는 KBO 기록을 리그 순위와 평균으로 해석해, 야구 입문자도 선수의 수준을 바로 알 수 있게 만드는 서비스
 
 - 배포 주소: http://13.124.107.179/
-- 상태: 1차 완성 (API · 화면 · 배포) — 다음은 React로 선수 비교 기능
+- 상태: 1차 완성 (API · 화면 · 배포 · CI/CD) — 다음은 React로 선수 비교 기능
 
 ## 왜 만들었나
 
@@ -144,6 +144,9 @@ ERA처럼 낮을수록 좋은 기록은 "나보다 낮은 선수 수"를 셉니�
 - **Redis 장애 격리**: Redis가 멈춰도 목록·상세 화면은 DB로 정상 동작. 조회수 증가 실패는 로그만 남기고, Redis가 꼭 필요한 TOP 10만 503
 - **관리자 API 보호**: 회원 기능이 없는 서비스라 Spring Security 대신 `/admin/**`에 관리자 키 검사(Interceptor)를 둠. 키는 환경변수로 관리하고, 서버에 키가 없으면 모든 요청을 거절. 회원 기능을 추가할 때 Spring Security로 전환 예정
 - **운영 설정 분리**: DB 계정·Redis 주소·관리자 키는 환경변수로 받고, 개발용 설정과 SQL 로그는 `local` 프로필에서만 사용
+- **빌드는 GitHub에서, 서버는 실행만**: 메모리 1GB 서버에서 Gradle 빌드를 하면 느리고 멈출 위험이 있어, GitHub Actions에서 이미지를 만들어 GHCR에 올리고 서버는 받아서 실행만 함. 서버 배포 시간이 수 분에서 1분 이내로 줄고, 테스트를 통과한 바로 그 이미지가 배포됨. 이미지에 커밋 해시 태그를 함께 붙여 이전 버전으로 되돌릴 수 있게 함
+- **SSH는 배포하는 동안만 열기**: GitHub Actions 서버는 실행할 때마다 IP가 바뀌어 보안 그룹에 고정 허용할 수 없음. 배포 job이 자기 IP를 보안 그룹에 추가하고, 배포가 실패해도 마지막에 반드시 삭제(`if: always()`). AWS 접근 키는 이 보안 그룹의 규칙 추가·삭제만 가능한 IAM 사용자로 권한을 최소화하고, SSH 키도 개인 키와 분리한 배포 전용 키를 사용
+- **PR마다 테스트 강제**: main 보호 규칙으로 테스트(`test`)가 통과한 PR만 머지 가능. CI를 붙이자마자 계산식 변경이 반영되지 않은 테스트를 발견해 수정함
 
 ## 기술 스택
 
@@ -155,6 +158,7 @@ ERA처럼 낮을수록 좋은 기록은 "나보다 낮은 선수 수"를 셉니�
 | View | Thymeleaf |
 | Test | JUnit 5 · AssertJ |
 | Infra | Docker · Docker Compose · AWS EC2 |
+| CI/CD | GitHub Actions · GitHub Container Registry (GHCR) |
 
 ## 배포 구조
 
@@ -169,6 +173,29 @@ ERA처럼 낮을수록 좋은 기록은 "나보다 낮은 선수 수"를 셉니�
 - Dockerfile은 멀티 스테이지 빌드 (JDK로 빌드 → JRE로 실행)
 - DB와 Redis 포트는 서버 내부(127.0.0.1)에만 열고, 보안 그룹은 HTTP(80)와 SSH(22, 내 IP)만 허용
 - 메모리 1GB 서버라 스왑 2GB를 추가
+- Compose 파일은 로컬용(`docker/docker-compose.yaml`, 직접 빌드)과 운영용(`docker/docker-compose.prod.yml`, GHCR 이미지 사용)으로 분리. DB·Redis 볼륨 이름을 고정해 배포 방식을 바꿔도 데이터 유지
+
+### CI/CD (GitHub Actions)
+
+```
+PR 생성 ──▶ test: 빌드 + 테스트 (Postgres·Redis 서비스 컨테이너)
+              │  실패하면 머지 불가 (main 보호 규칙)
+              ▼
+main 머지 ──▶ test ──▶ build-image ──▶ deploy
+                         │                 ├─ 실행 중인 runner IP를 보안 그룹 SSH에 추가
+                         │                 ├─ EC2 접속: git pull → 이미지 pull → app 컨테이너만 재생성
+                         │                 └─ 추가했던 IP 삭제 (실패해도 항상 실행)
+                         └─ 이미지 빌드 → GHCR (latest + 커밋 해시 태그)
+```
+
+| job | 실행 조건 | 하는 일 |
+| --- | --- | --- |
+| `test` | PR, main 머지 | 테스트용 Postgres 16 · Redis 7을 띄우고 `./gradlew test` |
+| `build-image` | main 머지 + `test` 성공 | Dockerfile로 이미지 빌드 후 `ghcr.io/mykim1024/kbok`에 업로드 |
+| `deploy` | `build-image` 성공 | EC2에서 새 이미지로 `app`만 재생성 (DB·Redis는 그대로) |
+
+- 비밀값(AWS 접근 키, SSH 키, 서버 주소, 보안 그룹 ID)은 GitHub Secrets에만 저장
+- `docker compose up -d`는 설정이 같으면 새 이미지를 받아도 컨테이너를 유지해서, 배포 로그에 `Running`만 찍히고 옛 버전이 계속 도는 문제가 있었음. `--force-recreate app`으로 앱만 확실히 재생성하고, 배포 후 `docker ps`의 생성 시각과 이미지로 확인
 
 ## 실행 방법
 
@@ -214,6 +241,16 @@ kbok.admin.key=[로컬용 키]
 curl -X POST -H "X-Admin-Key: [관리자 키]" "http://localhost:8081/admin/crawl/all?season=2026"
 ```
 
+### 운영 배포
+
+main에 머지하면 GitHub Actions가 자동으로 배포합니다. 서버에서 직접 배포할 때는 아래 명령을 씁니다.
+
+```bash
+cd docker
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d --force-recreate app
+```
+
 ## 진행 상황
 
 - (완료) KBO 기록 크롤링 + 수집 검증
@@ -224,11 +261,12 @@ curl -X POST -H "X-Admin-Key: [관리자 키]" "http://localhost:8081/admin/craw
 - (완료) 화면 (Thymeleaf, 모바일 기준) + 404·5xx 안내 화면
 - (완료) 관리자 API 보호, 운영 설정 분리
 - (완료) Docker Compose · AWS EC2 배포
+- (완료) GitHub Actions CI/CD (PR 테스트 · 이미지 빌드 · 자동 배포)
 - (진행예정) 선수 비교 — 새 기능부터 React로 작성 (기존 Thymeleaf 화면과 함께 사용, 빌드 결과물을 Spring에서 함께 서빙)
-- (진행예정) GitHub Actions CI/CD
-- (진행예정) 도메인 + HTTPS
 - (진행예정) 미니게임: 타자 vs 투수 한 타석 대결
 - (진행예정) 크롤링 자동화 + 실패 알림 (다음 시즌 개막 전)
+- (진행예정) 도메인 + HTTPS
+- (개선예정) 배포 인증을 AWS 접근 키 → OIDC(실행마다 임시 자격 증명)로 전환, 배포 후 헬스 체크 추가
 
 ## 알려진 한계
 
