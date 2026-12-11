@@ -69,3 +69,52 @@ jobs:
             ghcr.io/mykim1024/kbok:${{ github.sha }}
           cache-from: type=gha                # 이전 빌드 캐시 사용 (두 번째부터 빨라짐)
           cache-to: type=gha,mode=max
+  
+  deploy:
+    needs: build-image                                  # 무엇이 끝난 뒤에 배포?
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: runner IP 확인
+        id: ip
+        run: echo "ipv4=$(curl -s https://checkip.amazonaws.com)" >> "$GITHUB_OUTPUT"
+
+      - name: AWS 접근 키 설정
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-northeast-2
+
+      - name: 보안 그룹에 runner IP 열기
+        run: |
+          aws ec2 authorize-security-group-ingress \
+            --group-id ${{ secrets.AWS_SG_ID }} \
+            --protocol tcp --port 22 \
+            --cidr ${{ steps.ip.outputs.ipv4 }}/32
+
+      - name: EC2에 접속해서 배포
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new ubuntu@"$EC2_HOST" '
+            set -e
+            cd ~/kbok
+            git pull
+            cd docker
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d
+            docker image prune -f
+          '
+
+      - name: 보안 그룹에서 runner IP 닫기
+        if: always()
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id ${{ secrets.AWS_SG_ID }} \
+            --protocol tcp --port 22 \
+            --cidr ${{ steps.ip.outputs.ipv4 }}/32
