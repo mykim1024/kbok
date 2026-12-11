@@ -1,40 +1,60 @@
 services:
+  app:
+    image: ghcr.io/mykim1024/kbok:latest                # 빌드 대신 GHCR 이미지 받기
+    container_name: kbok-app
+    ports:
+      - "${APP_PORT:-8081}:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      KBOK_ADMIN_KEY: ${KBOK_ADMIN_KEY}
+      TZ: Asia/Seoul
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   postgres:
     image: postgres:16
     container_name: kbok-postgres
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       TZ: Asia/Seoul
     volumes:
-      - /opt/kbok/db/postgres/data:/var/lib/postgresql/data
+      - kbok_pgdata:/var/lib/postgresql/data        # DB 데이터가 저장되는 볼륨
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 30
-    restart: always
-    networks: [kbok-net]
+      retries: 10
+    restart: unless-stopped
 
-  api:
-    image: ${API_IMAGE}
-    container_name: kbok-api
-    environment:
-      SPRING_PROFILES_ACTIVE: prod
-      TZ: Asia/Seoul
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_FLYWAY_ENABLED: "true"
-    depends_on:
-      postgres:
-        condition: service_healthy
+  redis:
+    image: redis:7
+    container_name: kbok-redis
+    command: redis-server --appendonly yes
     ports:
-      - "8080:8080"
-    restart: always
-    networks: [kbok-net]
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - kbok_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
 
-networks:
-  kbok-net:
-    driver: bridge
+volumes:
+  kbok_pgdata:
+    name: kbok_pgdata                                 # 실제 도커 볼륨 이름
+  kbok_redisdata:
+    name: kbok_redisdata
