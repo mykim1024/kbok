@@ -57,7 +57,18 @@ public class RankCalculatorTest {
         assertThat(RankCalculator.rankOf(new BigDecimal("4.50"), era, RankDirection.LOWER_IS_BETTER).rank()).isEqualTo(4);
     }
 
+    @Test
+    void 규정_선수_모두보다_나빠도_상위_퍼센트는_100을_넘지_않는다() {
+        List<BigDecimal> avg = decimals("0.350", "0.300", "0.270");
+
+        Rank rank = RankCalculator.rankOf(new BigDecimal("0.200"), avg);
+
+        assertThat(rank.rank()).isEqualTo(4);
+        assertThat(rank.topPercent()).isEqualTo(100);
+    }
+
     private List<BigDecimal> decimals(String... values) {
         return Arrays.stream(values).map(BigDecimal::new).toList();
     }
+
 }
