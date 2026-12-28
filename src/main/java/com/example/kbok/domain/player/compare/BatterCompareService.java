@@ -31,11 +31,19 @@ public class BatterCompareService {
         ComparedPlayer secondPlayer = toPlayer(second);
         boolean judgeable = canJudge(firstPlayer, secondPlayer);
 
-        return new BatterCompareResponse(
-            firstPlayer,
-            secondPlayer,
-            compareAvg(firstId, secondId, season, judgeable)
+        int qualifiedPa = SampleStandard.qualifiedPa(TEAM_GAMES);
+        List<BatterStatValues> qualified = repository.findSeasonValues(season).stream()
+            .filter(v -> v.pa() != null && v.pa() >= qualifiedPa)
+            .toList();
+        
+        List<AreaResult> areas = List.of(
+            compareArea("안타", first.avg(), second.avg(), qualified.stream().map(BatterStatValues::avg).toList(), judgeable),
+            compareArea("출루", first.obp(), second.obp(), qualified.stream().map(BatterStatValues::obp).toList(), judgeable),
+            compareArea("장타", first.slg(), second.slg(), qualified.stream().map(BatterStatValues::slg).toList(), judgeable),
+            compareArea("종합", first.ops(), second.ops(), qualified.stream().map(BatterStatValues::ops).toList(), judgeable)
         );
+
+        return new BatterCompareResponse(firstPlayer, secondPlayer, areas);
     }
 
     private ComparedPlayer toPlayer(BatterDetailRow row){
@@ -44,29 +52,19 @@ public class BatterCompareService {
         return new ComparedPlayer(row.kboPlayerId(), row.name(), row.team(), row.pa(), sample);
     }
 
-    public AreaResult compareAvg(String firstId, String secondId, Integer season, boolean judgeable){
-        BatterDetailRow first = repository.findDetail(firstId, season);
-        BatterDetailRow second = repository.findDetail(secondId, season);
-
-        int qualifiedPa = SampleStandard.qualifiedPa(TEAM_GAMES);
-
-        List<BigDecimal> averages = repository.findSeasonValues(season).stream()
-            .filter(v -> v.pa() != null && v.pa() >= qualifiedPa)
-            .map(BatterStatValues::avg)
-            .toList();
-
-        int firstTop = RankCalculator.rankOf(first.avg(), averages).topPercent();
-        int secondTop = RankCalculator.rankOf(second.avg(), averages).topPercent();
-
-        Verdict verdict = judgeable ? VerdictJudge.judge(firstTop, secondTop) : Verdict.NOT_JUDGED;
-
-        return new AreaResult("안타", first.avg(), second.avg(), firstTop, secondTop, verdict);
-    }
-
     private boolean canJudge(ComparedPlayer first, ComparedPlayer second){
         return SampleStandard.isJudgeable(TEAM_GAMES)
             && first.sample() != SampleLevel.TOO_SMALL
             && second.sample() != SampleLevel.TOO_SMALL;
+    }
+
+    private AreaResult compareArea(String area, BigDecimal first, BigDecimal second, List<BigDecimal> values, boolean judgeable){
+        int firstTop = RankCalculator.rankOf(first, values).topPercent();
+        int secondTop = RankCalculator.rankOf(second, values).topPercent();
+
+        Verdict verdict = judgeable ? VerdictJudge.judge(firstTop, secondTop) : Verdict.NOT_JUDGED;
+
+        return new AreaResult(area, first, second, firstTop, secondTop, verdict);
     }
 
     private BatterDetailRow findRow(String playerId, Integer season){
