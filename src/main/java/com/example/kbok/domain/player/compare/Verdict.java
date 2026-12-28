@@ -5,5 +5,6 @@ public enum Verdict {
     FIRST,
     EVEN,
     SECOND,
-    SECOND_CLEAR
+    SECOND_CLEAR,
+    NOT_JUDGED;
 }
