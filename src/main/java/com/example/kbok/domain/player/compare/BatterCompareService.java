@@ -62,7 +62,8 @@ public class BatterCompareService {
         int firstTop = RankCalculator.rankOf(first, values).topPercent();
         int secondTop = RankCalculator.rankOf(second, values).topPercent();
 
-        Verdict verdict = judgeable ? VerdictJudge.judge(firstTop, secondTop) : Verdict.NOT_JUDGED;
+        double deviation = StandardDeviation.of(values);
+        Verdict verdict = judgeable ? VerdictJudge.judge(first, second, deviation) : Verdict.NOT_JUDGED;
 
         return new AreaResult(area, first, second, firstTop, secondTop, verdict);
     }

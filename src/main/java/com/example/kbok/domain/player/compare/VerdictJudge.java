@@ -1,23 +1,28 @@
 package com.example.kbok.domain.player.compare;
 
+import java.math.BigDecimal;
+
 public final class VerdictJudge {
-    
-    static final int EVEN_LIMIT = 10;
-    static final int CLEAR_LIMIT = 30;
+
+    static final double EVEN_TIMES = 0.5;
+    static final double CLEAR_TIMES = 1.5;
 
     private VerdictJudge() {}
 
-    public static Verdict judge(int firstTopPercent, int secondTopPercent){
-        int diff = secondTopPercent - firstTopPercent;
-        int gap = Math.abs(diff);
+    public static Verdict judge(BigDecimal first, BigDecimal second, double deviation){
+        if(deviation == 0){
+            return Verdict.EVEN;
+        }
 
-        if(gap < EVEN_LIMIT){
+        double diff = first.subtract(second).doubleValue();
+        double times = Math.abs(diff) / deviation;
+
+        if(times < EVEN_TIMES){
             return Verdict.EVEN;
         }
 
         boolean firstBetter = diff > 0;
-
-        if(gap >= CLEAR_LIMIT){
+        if(times >= CLEAR_TIMES){
             return firstBetter ? Verdict.FIRST_CLEAR : Verdict.SECOND_CLEAR;
         }
 
